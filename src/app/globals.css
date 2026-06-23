@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: oklch(0.72 0.18 145);
+  --color-accent-muted: oklch(0.35 0.08 145);
+}
+
+html, body { height: 100%; }
+
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgb(63 63 70); border-radius: 4px; }
+*::-webkit-scrollbar-thumb:hover { background: rgb(82 82 91); }

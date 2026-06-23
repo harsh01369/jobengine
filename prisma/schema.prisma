@@ -1,0 +1,265 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+//  OPPORTUNITY (jobs and freelance gigs)
+// ============================================================
+
+enum OpportunityType {
+  JOB
+  FREELANCE
+}
+
+enum OpportunityStatus {
+  NEW
+  REVIEWED
+  APPROVED
+  REJECTED
+  APPLIED
+  INTERVIEW_SCHEDULED
+  INTERVIEW_DONE
+  OFFER
+  WON
+  CLOSED
+}
+
+model Opportunity {
+  id             String              @id @default(cuid())
+  type           OpportunityType
+  status         OpportunityStatus   @default(NEW)
+  source         String
+  externalId     String?
+  title          String
+  company        String
+  companyUrl     String?
+  url            String
+  description    String
+  location       String?
+  salary         String?
+  techStack      String[]
+  level          String?
+  postedAt       DateTime?
+  fetchedAt      DateTime            @default(now())
+  score          Float               @default(0)
+  scoreBreakdown Json?
+  enrichment     Json?
+  notes          String?
+
+  // Freelance-only fields
+  budget         String?
+  duration       String?
+  projectType    String?
+  clientRating   Float?
+  proposalCount  Int?
+
+  dedupHash      String?
+
+  applications   Application[]
+  interviewPreps InterviewPrep[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@unique([source, externalId])
+  @@index([status])
+  @@index([score])
+  @@index([type])
+  @@index([dedupHash])
+}
+
+// ============================================================
+//  APPLICATIONS
+// ============================================================
+
+model Application {
+  id              String     @id @default(cuid())
+  opportunityId   String
+  opportunity     Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  appliedAt       DateTime   @default(now())
+  method          String
+  cvVersion       String?
+  coverLetterUsed String?
+  notes           String?
+  status          String     @default("applied")
+  autoApplyResult Json?
+  followUps       FollowUp[]
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+}
+
+model FollowUp {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  type          String
+  subject       String      @default("")
+  body          String      @default("")
+  status        String      @default("PENDING")
+  dueAt         DateTime
+  sentAt        DateTime?
+  createdAt     DateTime    @default(now())
+
+  @@index([status])
+  @@index([dueAt])
+}
+
+// ============================================================
+//  INTERVIEW PREP
+// ============================================================
+
+model InterviewPrep {
+  id              String      @id @default(cuid())
+  opportunityId   String
+  opportunity     Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  companyDossier  Json?
+  likelyQuestions Json?
+  questionsToAsk  Json?
+  techFocusAreas  String[]
+  matchedStories  Json?
+  mockSessions    Json?
+  notes           String?
+  interviewDate   DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+// ============================================================
+//  ANALYTICS
+// ============================================================
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  event     String
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([event])
+}
+
+// ============================================================
+//  USER PROFILE — fully configurable, replaces hardcoded data
+// ============================================================
+//
+//  JobEngine is designed for self-hosted single-user deployments out of
+//  the box. The schema supports multiple UserProfile rows for future
+//  multi-tenant use; v1 reads the first row as the active profile.
+
+model UserProfile {
+  id              String   @id @default(cuid())
+
+  // Identity (used by CV/cover letter generation + ATS auto-apply)
+  firstName       String
+  lastName        String
+  email           String   @unique
+  phone           String?
+  location        String?
+
+  // Public links
+  portfolioUrl    String?
+  githubUrl       String?
+  linkedinUrl     String?
+
+  // Education (used in CV section and ATS forms)
+  degreeTitle     String?
+  university      String?
+  graduationYear  Int?
+  gpa             String?
+
+  // Work authorization (JSON: { US: "needsSponsorship", UK: "graduateVisa", ... })
+  workAuth        Json?
+  willingToRelocate Boolean @default(false)
+  remotePreferred Boolean @default(true)
+  availabilityNote String?
+
+  // Salary expectations (JSON: { USD: { min, max }, GBP: { min, max }, ... })
+  salaryByCurrency Json?
+
+  // Languages spoken (JSON: [{ language, level }])
+  languages       Json?
+
+  // Scoring config — what the matcher cares about
+  targetTitles    String[]
+  rejectTitles    String[]
+  targetRegions   String[]
+  excludedRegions String[]
+
+  // Skill profile (used by scoring engine)
+  coreSkills      String[]
+  strongSkills    String[]
+  aiSkills        String[]
+  bonusSkills     String[]
+  avoidSkills     String[]
+
+  // Reject conditions
+  rejectLevels    String[]
+  softRejectLevels String[]
+  rejectExperience String[]
+  dealbreakers    String[]
+  blacklistedCompanies String[]
+  workAuthRestrictions String[]
+  startupSignals  String[]
+  nonDevTitles    String[]
+
+  // Resume bullets / key phrases the user wants highlighted in tailored CV
+  keyPhrases      String[]
+
+  projects        UserProject[]
+  cvData          UserCVData?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model UserProject {
+  id          String      @id @default(cuid())
+  userId      String
+  user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name        String
+  role        String?
+  period      String?
+  liveUrl     String?
+  githubUrl   String?
+  tagline     String
+  description String
+
+  // Tech stack used in this project (string[] for filtering and CV tailoring)
+  technologies String[]
+
+  // Metrics shown in CV / cover letter (JSON: [{ label, value }])
+  metrics     Json?
+
+  // Domains this project demonstrates (used for matching against JD)
+  // e.g. ["payments", "ai", "scraping", "real-time"]
+  domains     String[]
+
+  // Architecture notes / unique features (string[] of bullet points)
+  highlights  String[]
+
+  order       Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId])
+}
+
+model UserCVData {
+  userId      String      @id
+  user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  summary     String
+  // Experience entries (JSON: [{ company, role, period, location, bullets[] }])
+  experience  Json
+  // Education entries (JSON: [{ degree, institution, period, gpa, location }])
+  education   Json
+  // Skill categories (JSON: { Languages: [...], Frontend: [...], Backend: [...] })
+  skillSections Json
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
