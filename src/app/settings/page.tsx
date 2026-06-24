@@ -1,28 +1,56 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { parseList } from "@/lib/sql-arrays";
+import { checkProfileReadiness } from "@/lib/config/readiness";
 
 export const dynamic = "force-dynamic";
 
-function asList(value: string): string {
-  const items = parseList(value);
-  return items.length > 0 ? items.join(", ") : "—";
-}
+export default async function SettingsOverviewPage() {
+  const profile = await prisma.userProfile
+    .findFirst({
+      orderBy: { createdAt: "asc" },
+      include: { projects: true, cvData: true },
+    })
+    .catch(() => null);
 
-async function getProfile() {
-  return prisma.userProfile.findFirst({ orderBy: { createdAt: "asc" } });
-}
-
-export default async function SettingsPage() {
-  const profile = await getProfile().catch(() => null);
+  const readiness = await checkProfileReadiness().catch(() => ({
+    ready: false,
+    reasons: ["Could not reach the database. Check DATABASE_URL in .env."],
+  }));
 
   return (
-    <div className="p-6 lg:p-10 max-w-4xl mx-auto">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold">Settings</h1>
+    <div className="space-y-6">
+      <header>
+        <h1 className="text-2xl font-bold">Settings overview</h1>
         <p className="text-sm text-zinc-500 mt-1">
-          Tune what JobEngine matches against. Changes invalidate the scoring cache on save.
+          Tune what JobEngine matches against. Every change clears the scoring cache so the next
+          discover run uses the new values.
         </p>
       </header>
+
+      <section
+        className={`rounded-xl border p-4 ${
+          readiness.ready
+            ? "border-emerald-900 bg-emerald-950/30"
+            : "border-amber-900 bg-amber-950/30"
+        }`}
+      >
+        <h2 className="font-semibold text-sm">
+          {readiness.ready ? "Profile is ready for real applications" : "Profile needs more work"}
+        </h2>
+        {!readiness.ready && (
+          <ul className="mt-2 text-sm text-amber-200/90 space-y-1 list-disc pl-5">
+            {readiness.reasons.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+        )}
+        {readiness.ready && (
+          <p className="text-sm text-emerald-200/90 mt-1">
+            You can use Auto-apply and Generate cover letter on opportunity cards.
+          </p>
+        )}
+      </section>
 
       {!profile ? (
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-6">
@@ -35,56 +63,78 @@ export default async function SettingsPage() {
           </pre>
         </div>
       ) : (
-        <div className="space-y-6">
-          <Section title="Identity">
-            <Field label="Name" value={`${profile.firstName} ${profile.lastName}`} />
-            <Field label="Email" value={profile.email} />
-            <Field label="Location" value={profile.location ?? "—"} />
-            <Field label="Portfolio" value={profile.portfolioUrl ?? "—"} />
-          </Section>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Snapshot title="Profile" href="/settings/profile">
+            <Row label="Name" value={`${profile.firstName} ${profile.lastName}`} />
+            <Row label="Email" value={profile.email} />
+            <Row label="Location" value={profile.location ?? "—"} />
+          </Snapshot>
 
-          <Section title="Targets">
-            <Field label="Preferred titles" value={asList(profile.targetTitles)} />
-            <Field label="Target regions" value={asList(profile.targetRegions)} />
-            <Field label="Excluded regions" value={asList(profile.excludedRegions)} />
-          </Section>
+          <Snapshot title="Targets" href="/settings/targets">
+            <Row label="Titles" value={`${parseList(profile.targetTitles).length} configured`} />
+            <Row label="Regions" value={`${parseList(profile.targetRegions).length} configured`} />
+            <Row label="Excluded" value={`${parseList(profile.excludedRegions).length} configured`} />
+          </Snapshot>
 
-          <Section title="Skills">
-            <Field label="Core" value={asList(profile.coreSkills)} />
-            <Field label="Strong" value={asList(profile.strongSkills)} />
-            <Field label="AI" value={asList(profile.aiSkills)} />
-            <Field label="Avoid" value={asList(profile.avoidSkills)} />
-          </Section>
+          <Snapshot title="Skills" href="/settings/skills">
+            <Row label="Core" value={`${parseList(profile.coreSkills).length} skills`} />
+            <Row label="Strong" value={`${parseList(profile.strongSkills).length} skills`} />
+            <Row label="Avoid" value={`${parseList(profile.avoidSkills).length} skills`} />
+          </Snapshot>
 
-          <Section title="Dealbreakers">
-            <Field label="Reject levels" value={asList(profile.rejectLevels)} />
-            <Field label="Reject experience" value={asList(profile.rejectExperience)} />
-            <Field label="Dealbreakers" value={asList(profile.dealbreakers)} />
-          </Section>
+          <Snapshot title="Dealbreakers" href="/settings/dealbreakers">
+            <Row label="Reject levels" value={`${parseList(profile.rejectLevels).length} terms`} />
+            <Row
+              label="Reject experience"
+              value={`${parseList(profile.rejectExperience).length} terms`}
+            />
+            <Row
+              label="Dealbreakers"
+              value={`${parseList(profile.dealbreakers).length} terms`}
+            />
+          </Snapshot>
 
-          <p className="text-xs text-zinc-600 pt-4 border-t border-zinc-800">
-            Edit UI coming next. For now, update fields directly in the database (Prisma Studio: <code className="text-emerald-400">npm run db:studio</code>).
-          </p>
+          <Snapshot title="Projects" href="/settings/projects">
+            <Row label="Count" value={`${profile.projects.length} projects`} />
+          </Snapshot>
+
+          <Snapshot title="CV data" href="/settings/cv">
+            <Row label="Status" value={profile.cvData ? "Configured" : "Not set"} />
+          </Snapshot>
         </div>
       )}
     </div>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Snapshot({
+  title,
+  href,
+  children,
+}: {
+  title: string;
+  href: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-      <h2 className="font-semibold text-sm uppercase tracking-wider text-zinc-400 mb-3">{title}</h2>
-      <dl className="space-y-2">{children}</dl>
-    </section>
+    <Link
+      href={href}
+      className="block rounded-xl border border-zinc-800 bg-zinc-900 p-5 hover:border-emerald-500/40 transition-colors"
+    >
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="font-semibold text-sm">{title}</h3>
+        <span className="text-xs text-zinc-500">Edit →</span>
+      </div>
+      <dl className="space-y-1">{children}</dl>
+    </Link>
   );
 }
 
-function Field({ label, value }: { label: string; value: string }) {
+function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start gap-3 text-sm">
-      <dt className="w-40 shrink-0 text-zinc-500">{label}</dt>
-      <dd className="flex-1 text-zinc-200 break-words">{value}</dd>
+    <div className="flex justify-between text-xs">
+      <dt className="text-zinc-500">{label}</dt>
+      <dd className="text-zinc-200 truncate ml-2">{value}</dd>
     </div>
   );
 }

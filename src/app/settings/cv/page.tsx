@@ -1,0 +1,107 @@
+import { prisma } from "@/lib/db";
+import { saveCV } from "@/lib/settings/actions";
+import { FormShell, TextArea } from "../_components/form-shell";
+
+export const dynamic = "force-dynamic";
+
+const EXAMPLE_EXPERIENCE = [
+  {
+    title: "Software Engineer",
+    company: "Company Name",
+    dates: "YYYY-MM - Present",
+    location: "City, Country",
+    bullets: [
+      "Replace with a real bullet describing what you shipped, the stack, and the outcome",
+      "Each bullet should contain one concrete technology and one quantifiable result",
+    ],
+  },
+];
+
+const EXAMPLE_EDUCATION = [
+  {
+    degree: "BSc Computer Science",
+    institution: "Your University",
+    dates: "YYYY - YYYY",
+    detail: "GPA 3.5 or honors info here",
+  },
+];
+
+const EXAMPLE_SKILLS = {
+  Languages: "TypeScript, JavaScript, Python",
+  Frontend: "React, Next.js, Tailwind CSS",
+  Backend: "Node.js, Express, REST APIs",
+  Databases: "PostgreSQL, MongoDB",
+  Tools: "Git, Docker, Vercel",
+};
+
+export default async function CVPage() {
+  const profile = await prisma.userProfile
+    .findFirst({
+      orderBy: { createdAt: "asc" },
+      include: { cvData: true },
+    })
+    .catch(() => null);
+
+  if (!profile) {
+    return (
+      <div className="rounded-xl border border-amber-900 bg-amber-950/30 p-5 text-sm">
+        Run <code className="text-amber-300">npm run seed:profile</code> first.
+      </div>
+    );
+  }
+
+  const cvData = profile.cvData;
+  const experienceDefault = cvData?.experience ?? JSON.stringify(EXAMPLE_EXPERIENCE, null, 2);
+  const educationDefault = cvData?.education ?? JSON.stringify(EXAMPLE_EDUCATION, null, 2);
+  const skillsDefault = cvData?.skillSections ?? JSON.stringify(EXAMPLE_SKILLS, null, 2);
+
+  return (
+    <FormShell
+      title="CV data"
+      description="Used by the tailored CV PDF download. v0.1 uses JSON textareas; a structured editor is on the roadmap."
+      action={saveCV}
+    >
+      <TextArea
+        label="Summary"
+        name="summary"
+        defaultValue={cvData?.summary ?? ""}
+        required
+        rows={4}
+        hint="One paragraph at the top of your CV. Three to four sentences. Lead with your strongest signal."
+      />
+
+      <TextArea
+        label="Experience (JSON array)"
+        name="experience"
+        defaultValue={prettyJson(experienceDefault)}
+        rows={14}
+        hint='[{ "title", "company", "companyNote"?, "dates", "location"?, "bullets": ["...", "..."] }, ...]'
+      />
+
+      <TextArea
+        label="Education (JSON array)"
+        name="education"
+        defaultValue={prettyJson(educationDefault)}
+        rows={8}
+        hint='[{ "degree", "institution", "dates", "detail"? }, ...]'
+      />
+
+      <TextArea
+        label="Skill sections (JSON object)"
+        name="skillSections"
+        defaultValue={prettyJson(skillsDefault)}
+        rows={8}
+        hint='{ "Languages": "TypeScript, Python", "Frontend": "React, Tailwind", ... }'
+      />
+    </FormShell>
+  );
+}
+
+// Best-effort pretty-print so the textarea is readable on first load.
+function prettyJson(value: string): string {
+  try {
+    return JSON.stringify(JSON.parse(value), null, 2);
+  } catch {
+    return value;
+  }
+}
