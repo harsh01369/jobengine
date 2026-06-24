@@ -103,14 +103,18 @@ export function Sidebar() {
         </div>
 
         <div className="px-4 py-4 border-t border-zinc-800">
-          <Link
-            href={process.env.NEXT_PUBLIC_REPO_URL ?? "https://github.com/"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors"
-          >
-            Star on GitHub →
-          </Link>
+          {process.env.NEXT_PUBLIC_REPO_URL ? (
+            <Link
+              href={process.env.NEXT_PUBLIC_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors"
+            >
+              Star on GitHub →
+            </Link>
+          ) : (
+            <p className="text-[11px] text-zinc-600">JobEngine v0.1</p>
+          )}
         </div>
       </nav>
     </>

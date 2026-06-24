@@ -1,9 +1,18 @@
+// SQLite-backed schema. All `String[]` arrays from the Postgres design have
+// been converted to `String` columns that hold a JSON-encoded list, since
+// SQLite has no native array type. Use the helpers in src/lib/sql-arrays.ts
+// to parse/serialize when reading and writing.
+//
+// To run on Postgres instead, change `provider` below to "postgresql" and
+// convert the JSON-string columns back to `String[]` — the schema is
+// otherwise identical.
+
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -11,28 +20,18 @@ datasource db {
 //  OPPORTUNITY (jobs and freelance gigs)
 // ============================================================
 
-enum OpportunityType {
-  JOB
-  FREELANCE
-}
-
-enum OpportunityStatus {
-  NEW
-  REVIEWED
-  APPROVED
-  REJECTED
-  APPLIED
-  INTERVIEW_SCHEDULED
-  INTERVIEW_DONE
-  OFFER
-  WON
-  CLOSED
-}
+// SQLite doesn't support Prisma enums, so we use String with documented
+// allowed values. The Zod schemas at the API layer enforce these.
+//
+//   OpportunityType:   "JOB" | "FREELANCE"
+//   OpportunityStatus: "NEW" | "REVIEWED" | "APPROVED" | "REJECTED" |
+//                      "APPLIED" | "INTERVIEW_SCHEDULED" | "INTERVIEW_DONE" |
+//                      "OFFER" | "WON" | "CLOSED"
 
 model Opportunity {
   id             String              @id @default(cuid())
-  type           OpportunityType
-  status         OpportunityStatus   @default(NEW)
+  type           String              // OpportunityType
+  status         String              @default("NEW")  // OpportunityStatus
   source         String
   externalId     String?
   title          String
@@ -42,13 +41,13 @@ model Opportunity {
   description    String
   location       String?
   salary         String?
-  techStack      String[]
+  techStack      String              @default("[]")  // JSON string[]
   level          String?
   postedAt       DateTime?
   fetchedAt      DateTime            @default(now())
   score          Float               @default(0)
-  scoreBreakdown Json?
-  enrichment     Json?
+  scoreBreakdown String?             // JSON
+  enrichment     String?             // JSON
   notes          String?
 
   // Freelance-only fields
@@ -86,7 +85,7 @@ model Application {
   coverLetterUsed String?
   notes           String?
   status          String     @default("applied")
-  autoApplyResult Json?
+  autoApplyResult String?    // JSON
   followUps       FollowUp[]
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
@@ -116,12 +115,12 @@ model InterviewPrep {
   id              String      @id @default(cuid())
   opportunityId   String
   opportunity     Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
-  companyDossier  Json?
-  likelyQuestions Json?
-  questionsToAsk  Json?
-  techFocusAreas  String[]
-  matchedStories  Json?
-  mockSessions    Json?
+  companyDossier  String?     // JSON
+  likelyQuestions String?     // JSON
+  questionsToAsk  String?     // JSON
+  techFocusAreas  String      @default("[]")  // JSON string[]
+  matchedStories  String?     // JSON
+  mockSessions    String?     // JSON
   notes           String?
   interviewDate   DateTime?
   createdAt       DateTime    @default(now())
@@ -135,19 +134,15 @@ model InterviewPrep {
 model AnalyticsEvent {
   id        String   @id @default(cuid())
   event     String
-  data      Json?
+  data      String?  // JSON
   createdAt DateTime @default(now())
 
   @@index([event])
 }
 
 // ============================================================
-//  USER PROFILE — fully configurable, replaces hardcoded data
+//  USER PROFILE
 // ============================================================
-//
-//  JobEngine is designed for self-hosted single-user deployments out of
-//  the box. The schema supports multiple UserProfile rows for future
-//  multi-tenant use; v1 reads the first row as the active profile.
 
 model UserProfile {
   id              String   @id @default(cuid())
@@ -164,49 +159,47 @@ model UserProfile {
   githubUrl       String?
   linkedinUrl     String?
 
-  // Education (used in CV section and ATS forms)
+  // Education
   degreeTitle     String?
   university      String?
   graduationYear  Int?
   gpa             String?
 
   // Work authorization (JSON: { US: "needsSponsorship", UK: "graduateVisa", ... })
-  workAuth        Json?
+  workAuth        String?  // JSON
   willingToRelocate Boolean @default(false)
   remotePreferred Boolean @default(true)
   availabilityNote String?
 
   // Salary expectations (JSON: { USD: { min, max }, GBP: { min, max }, ... })
-  salaryByCurrency Json?
+  salaryByCurrency String? // JSON
 
-  // Languages spoken (JSON: [{ language, level }])
-  languages       Json?
+  // Languages (JSON: [{ language, level }])
+  languages       String?  // JSON
 
-  // Scoring config — what the matcher cares about
-  targetTitles    String[]
-  rejectTitles    String[]
-  targetRegions   String[]
-  excludedRegions String[]
+  // Scoring config — JSON-encoded string[] each
+  targetTitles    String   @default("[]")
+  targetRegions   String   @default("[]")
+  excludedRegions String   @default("[]")
 
-  // Skill profile (used by scoring engine)
-  coreSkills      String[]
-  strongSkills    String[]
-  aiSkills        String[]
-  bonusSkills     String[]
-  avoidSkills     String[]
+  // Skill profile
+  coreSkills      String   @default("[]")
+  strongSkills    String   @default("[]")
+  aiSkills        String   @default("[]")
+  bonusSkills     String   @default("[]")
+  avoidSkills     String   @default("[]")
 
   // Reject conditions
-  rejectLevels    String[]
-  softRejectLevels String[]
-  rejectExperience String[]
-  dealbreakers    String[]
-  blacklistedCompanies String[]
-  workAuthRestrictions String[]
-  startupSignals  String[]
-  nonDevTitles    String[]
+  rejectLevels    String   @default("[]")
+  softRejectLevels String  @default("[]")
+  rejectExperience String  @default("[]")
+  dealbreakers    String   @default("[]")
+  blacklistedCompanies String @default("[]")
+  workAuthRestrictions String @default("[]")
+  startupSignals  String   @default("[]")
+  nonDevTitles    String   @default("[]")
 
-  // Resume bullets / key phrases the user wants highlighted in tailored CV
-  keyPhrases      String[]
+  keyPhrases      String   @default("[]")
 
   projects        UserProject[]
   cvData          UserCVData?
@@ -228,18 +221,13 @@ model UserProject {
   tagline     String
   description String
 
-  // Tech stack used in this project (string[] for filtering and CV tailoring)
-  technologies String[]
+  // JSON-encoded string[]
+  technologies String     @default("[]")
+  domains     String      @default("[]")
+  highlights  String      @default("[]")
 
-  // Metrics shown in CV / cover letter (JSON: [{ label, value }])
-  metrics     Json?
-
-  // Domains this project demonstrates (used for matching against JD)
-  // e.g. ["payments", "ai", "scraping", "real-time"]
-  domains     String[]
-
-  // Architecture notes / unique features (string[] of bullet points)
-  highlights  String[]
+  // JSON: [{ label, value }]
+  metrics     String?
 
   order       Int         @default(0)
   createdAt   DateTime    @default(now())
@@ -253,12 +241,12 @@ model UserCVData {
   user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   summary     String
-  // Experience entries (JSON: [{ company, role, period, location, bullets[] }])
-  experience  Json
-  // Education entries (JSON: [{ degree, institution, period, gpa, location }])
-  education   Json
-  // Skill categories (JSON: { Languages: [...], Frontend: [...], Backend: [...] })
-  skillSections Json
+  // JSON: [{ company, role, period, location, bullets[] }]
+  experience  String
+  // JSON: [{ degree, institution, period, gpa, location }]
+  education   String
+  // JSON: { Languages: [...], Frontend: [...], ... }
+  skillSections String
 
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt

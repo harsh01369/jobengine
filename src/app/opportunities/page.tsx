@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { OpportunityActions } from "./opportunity-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -52,16 +53,9 @@ export default async function OpportunitiesPage() {
                   <span className="text-2xl font-bold text-emerald-400">
                     {Math.round(opp.score * 100)}
                   </span>
-                  <a
-                    href={opp.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-zinc-500 hover:text-zinc-300 mt-1"
-                  >
-                    View →
-                  </a>
                 </div>
               </div>
+              <OpportunityActions opportunityId={opp.id} applyUrl={opp.url} />
             </article>
           ))}
         </div>

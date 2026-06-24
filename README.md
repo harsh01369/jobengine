@@ -1,44 +1,67 @@
 # JobEngine
 
-Open-source job search OS. Aggregates 39+ job boards into one feed, scores every listing against your profile, and stores everything in Postgres so you can review at your own pace instead of refreshing 12 tabs.
+Open-source job search OS. Aggregates 43 job and freelance boards into one feed, scores every listing against your profile, generates a tailored CV per role, drafts a cover letter, and auto-fills the application form on supported ATS platforms.
 
 Self-hosted. Single binary deployment. No login wall. No tracking.
 
 ## Why
 
-Every job board has 5% of the listings you actually want. The other 95% is filler. JobEngine pulls from all of them at once, applies your skills/salary/region filters, and ranks what survives.
+Every job board has 5% of the listings you actually want. The other 95% is filler. JobEngine pulls from all of them at once, applies your skills/salary/region filters, ranks what survives, and then helps you actually apply.
 
-## What's in the box
+## What ships in v0.1
 
-- **39 job sources** — Remotive, RemoteOK, WeWorkRemotely, Himalayas, Wellfound, YC jobs, Greenhouse/Lever/Ashby ATS boards across ~70 companies, Hacker News "Who is Hiring", JSearch, Adzuna, Reed, Jooble, plus 26 more
-- **4 freelance sources** — Reddit r/forhire, HN Freelancer threads, Freelancer.com, Reddit r/slavelabour
+- **43 sources** (39 jobs + 4 freelance) — Remotive, RemoteOK, WeWorkRemotely, Himalayas, Wellfound, YC jobs, Greenhouse/Lever/Ashby ATS boards across ~70 companies, Hacker News Who-is-Hiring, JSearch, Adzuna, Reed, Jooble, plus 30 more
 - **Configurable scoring engine** — weights skill match (30%), title match (20%), level fit (15%), remote signal (15%), AI bonus (10%), freshness (10%), plus penalties for wrong-stack JDs and senior-only postings
-- **User profile** — skills, salary by currency, target/excluded regions, dealbreakers, blacklisted companies, startup signals. All tunable from Prisma Studio in v0.1 (settings UI lands in v0.2)
-- **Postgres backed** — Prisma ORM, dedupe by normalised title+company hash, status pipeline (NEW → REVIEWED → APPLIED → INTERVIEW → OFFER)
+- **JD keyword extractor** — regex + dictionary covering 80+ tech terms, identifies which listed skills the user has and which they're missing
+- **Tailored CV generator** — pdf-lib renders a single-page ATS-friendly PDF, reorders experience bullets and projects by JD keyword overlap so the relevant work appears first
+- **AI cover letter** — Groq Llama 3.3 70B drafts a 150-200 word letter that references 1-2 of the user's actual projects, picked by domain + tech-stack match against the JD
+- **ATS auto-apply** — Playwright handlers for Greenhouse, Lever, Ashby, plus a generic fallback. Defaults to fill-but-don't-submit so the user reviews before sending
+- **Postgres backed** — Prisma ORM, dedupe by normalised title+company hash, full pipeline status (NEW → REVIEWED → APPLIED → INTERVIEW → OFFER)
 
 ## Quickstart
 
+Requires Node 20+, npm, and Docker (or your own Postgres elsewhere).
+
 ```bash
-git clone https://github.com/YOUR_USERNAME/jobengine.git
+git clone <YOUR_FORK_URL>
 cd jobengine
 cp .env.example .env
-# Set DATABASE_URL (Supabase, Neon, Railway, or local Postgres)
-# Set GROQ_API_KEY (free tier at console.groq.com)
+
+# Start a local Postgres in Docker (port 5433 to avoid clashing with other instances)
+docker compose up -d
+
+# Get a free GROQ_API_KEY from https://console.groq.com (needed for cover letters)
+# Edit .env and paste it into GROQ_API_KEY=
 
 npm install
-npm run db:push           # create tables
-npm run seed:profile      # seed default user profile
-npm run discover          # fetch first batch of jobs from all 39+ sources
+npx playwright install chromium    # ATS handlers need a real browser, ~200 MB one-time download
 
-npm run dev               # open http://localhost:3000
+npm run db:push                    # create tables
+npm run seed:profile               # bootstrap a starter UserProfile + sample project + CV stub
+npm run discover                   # fetch first batch of jobs from all 43 sources (3-5 min)
+
+npm run dev                        # open http://localhost:3000
 ```
 
-The default profile ships with React/TypeScript/Node/Python full-stack defaults. Edit it in Prisma Studio:
+Prefer hosted Postgres? Update `DATABASE_URL` in `.env` to point at Neon, Supabase, Railway, or any Postgres 14+ and skip `docker compose up`.
+
+Replace the seed placeholders with your real data:
 
 ```bash
-npm run db:studio
-# Opens at http://localhost:5555 — edit the UserProfile row
+npm run db:studio                  # Prisma Studio at http://localhost:5555
 ```
+
+Edit the rows in `UserProfile`, `UserProject`, and `UserCVData`. The scoring engine reads UserProfile on every discover run; the CV/cover letter pipelines read UserProject + UserCVData on every apply.
+
+## How the apply flow works
+
+Once you have opportunities in your dashboard:
+
+1. Click **Tailored CV** on any opportunity card — downloads a PDF with your experience bullets reordered by JD keyword overlap
+2. Click **Generate cover letter** — Groq picks the 2 most relevant projects from your `UserProject` rows, drafts a 4-paragraph letter using the keywords surfaced from the JD
+3. Click **Auto-apply** — Playwright opens the ATS form (Greenhouse / Lever / Ashby / generic), uploads the tailored CV, pastes the cover letter, fills work-auth + sponsorship + start-date questions, then stops. You review the filled form and click Submit yourself. Tick "submit too (advanced)" if you trust the handler on this platform.
+
+Default `autoSubmit: false` is intentional — first-time users should verify form fills correctly before letting it submit hands-off.
 
 ## Architecture
 
@@ -46,41 +69,52 @@ npm run db:studio
 src/
 ├── app/
 │   ├── api/
-│   │   ├── discover/route.ts          # POST: fetch from all sources, score, upsert
-│   │   └── opportunities/route.ts     # GET: filtered listing
-│   ├── opportunities/page.tsx         # Browse scored opportunities
-│   ├── applications/page.tsx          # Track sent applications
-│   ├── settings/page.tsx              # View current profile config
-│   └── page.tsx                       # Dashboard
+│   │   ├── discover/route.ts                        # POST: fetch + score + upsert
+│   │   ├── opportunities/route.ts                   # GET: filtered listing
+│   │   ├── cv/download/[opportunityId]/route.ts     # GET: tailored CV PDF
+│   │   ├── ai/cover-letter/[opportunityId]/route.ts # POST: Groq cover letter
+│   │   └── application/auto-apply/[opportunityId]/route.ts  # POST: full apply flow
+│   ├── opportunities/page.tsx                       # Browse + apply UI
+│   ├── applications/page.tsx                        # Track sent applications
+│   ├── settings/page.tsx                            # View active profile config
+│   └── page.tsx                                     # Dashboard
 ├── lib/
-│   ├── sources/                       # 43 adapters implementing SourceAdapter interface
-│   ├── scoring/job-scorer.ts          # Pure scoring function (config -> score)
+│   ├── sources/                                     # 43 adapters: fetch -> RawOpportunity[]
+│   ├── scoring/job-scorer.ts                        # Pure scoring function (config -> score)
 │   ├── config/
-│   │   ├── default-profile.ts         # Shipped defaults
-│   │   ├── loader.ts                  # Reads UserProfile row, falls back to defaults
-│   │   └── types.ts                   # ScoringConfig + ApplicantProfile interfaces
-│   ├── ats/                           # ATS form fillers (Greenhouse, Lever, Ashby, generic)
-│   ├── ai/groq.ts                     # Groq LLM client (cover letters, JD analysis)
-│   ├── db.ts                          # Prisma singleton + connection retry
-│   └── dedup.ts                       # Normalised title+company hash
-├── scripts/
-│   ├── discover.ts                    # CLI entry — same logic as /api/discover
-│   └── seed-profile.ts                # Idempotent default profile seeder
-└── prisma/schema.prisma               # Opportunity, Application, FollowUp, InterviewPrep,
-                                       # UserProfile, UserProject, UserCVData
+│   │   ├── default-profile.ts                       # Shipped defaults
+│   │   ├── loader.ts                                # DB row -> ScoringConfig + ApplicantProfile
+│   │   └── types.ts
+│   ├── cv/
+│   │   ├── keyword-extractor.ts                     # Regex + dictionary JD analyzer
+│   │   ├── cv-generator.ts                          # pdf-lib renderer + tailorCV()
+│   │   └── loader.ts                                # DB -> CVSourceData
+│   ├── ai/
+│   │   ├── groq.ts                                  # Groq client wrapper
+│   │   ├── prompts.ts                               # Cover letter / bullet selection / JD keyword prompts
+│   │   └── cover-letter.ts                          # generateCoverLetter(opportunityId)
+│   ├── ats/
+│   │   ├── greenhouse.ts, lever.ts, ashby.ts, generic.ts
+│   │   ├── browser.ts                               # Playwright launcher
+│   │   ├── applicant-loader.ts                      # DB -> ApplicationData
+│   │   ├── index.ts                                 # Orchestrator: detect handler + resolve apply URL
+│   │   └── auto-applier.ts                          # Top-level: load + render CV + cover + apply + persist
+│   ├── db.ts                                        # Prisma singleton + retry
+│   └── dedup.ts                                     # Normalised title+company hash
+└── scripts/
+    ├── discover.ts                                  # CLI = same code path as /api/discover
+    └── seed-profile.ts                              # Idempotent default profile + sample data
 ```
 
-The scoring engine is a pure function. Pass in a `ScoringConfig` plus the job fields, get back a numeric score and a breakdown. No global state, no surprise imports. Easy to unit test, easy to swap for an LLM scorer later.
+The scoring engine is a pure function. The CV renderer is a pure function. The cover letter generator is one Groq call. The ATS handlers are platform-specific form fillers behind a common interface. No global mutable state outside the Prisma client.
 
-## Configuration
+## Configuration reference
 
-All scoring inputs live in the `UserProfile` table. Set them via Prisma Studio or by editing the seed script.
-
-Key fields:
+All scoring inputs live in the `UserProfile` table. Set them via Prisma Studio.
 
 | Field | Effect on scoring |
 |---|---|
-| `coreSkills` | +3 weight per match, scored against title + description + techStack |
+| `coreSkills` | +3 weight per match in title/description/techStack |
 | `strongSkills` | +2 weight per match |
 | `bonusSkills` | +1 weight per match |
 | `avoidSkills` | -0.3 if in title, -0.15 in first 200 chars, -0.03 elsewhere |
@@ -123,29 +157,35 @@ export const myBoard: SourceAdapter = {
 };
 ```
 
-Register it in `src/lib/sources/index.ts` under `jobSources` or `freelanceSources`. That's it — the discover cycle picks it up automatically.
+Register in `src/lib/sources/index.ts` under `jobSources` or `freelanceSources`. The discover cycle picks it up automatically.
 
 ## Status
 
-**v0.1 (you are here)**
+**v0.1 (current)**
 
-- [x] Job aggregation across 43 sources
-- [x] Pure-function scoring engine
-- [x] User-configurable profile via Postgres
-- [x] Dashboard + opportunities browser + settings viewer
+- [x] Job + freelance aggregation across 43 sources
+- [x] Pure-function scoring engine, user-configurable
+- [x] JD keyword extractor + CV tailoring
+- [x] Tailored CV PDF download per opportunity
+- [x] AI cover letter generator (Groq Llama 3.3 70B)
+- [x] ATS auto-apply (Greenhouse / Lever / Ashby / generic) with safety default of fill-but-don't-submit
 
 **v0.2 (next)**
 
-- [ ] Settings edit UI (currently view-only in dashboard, edit via Prisma Studio)
+- [ ] Settings edit UI (read-only viewer in v0.1, edit via Prisma Studio for now)
 - [ ] Live scoring preview (change a skill weight, watch top jobs re-rank)
-- [ ] AI cover letter generation (Groq)
-- [ ] ATS auto-apply via Playwright (Greenhouse, Lever, Ashby)
+- [ ] CV upload + PDF parser (auto-populate UserCVData from existing CV)
+- [ ] LLM-driven JD keyword extraction (current path is regex + dictionary only)
 
 **v0.3**
 
-- [ ] Chrome extension for manual ATS form-fill on supported boards
-- [ ] CV tailoring from `UserProject` + `UserCVData`
+- [ ] Chrome extension for in-browser ATS form-fill on supported boards
 - [ ] Interview prep generator with STAR story matching
+- [ ] Multi-user / NextAuth so multiple people can share a deployment
+
+## Security & threat model
+
+See [SECURITY.md](SECURITY.md). Short version: JobEngine is built for self-hosted single-user deployments. API routes have no auth in v0.1 — keep your instance behind a reverse proxy if you expose it publicly.
 
 ## License
 

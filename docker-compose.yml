@@ -1,0 +1,26 @@
+# Local Postgres for JobEngine development and self-hosted deployments.
+# Start with: docker compose up -d
+# Data persists in the named volume `jobengine-pg-data`.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: jobengine-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jobengine
+      POSTGRES_PASSWORD: jobengine_local
+      POSTGRES_DB: jobengine
+    ports:
+      - "5433:5432"
+    volumes:
+      - jobengine-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobengine -d jobengine"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  jobengine-pg-data:
+    name: jobengine-pg-data

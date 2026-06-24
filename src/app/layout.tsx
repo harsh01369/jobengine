@@ -5,7 +5,7 @@ import { Sidebar } from "./sidebar";
 export const metadata: Metadata = {
   title: "JobEngine",
   description:
-    "Open-source job search OS — aggregates 39+ job boards, AI-scores them against your profile, generates tailored cover letters.",
+    "Open-source job search OS. Aggregates 39+ job boards and scores them against your profile.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

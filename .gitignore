@@ -31,3 +31,17 @@ next-env.d.ts
 *.tsbuildinfo
 
 prisma/migrations/dev/
+
+# Local Docker data is stored in a named volume, not the repo, but in case
+# anyone bind-mounts ./pgdata for development:
+pgdata/
+
+# SQLite default database file (created by `npm run db:push`)
+dev.db
+dev.db-journal
+prisma/dev.db
+prisma/dev.db-journal
+
+# Playwright browsers cache (created by `npx playwright install`)
+test-results/
+playwright-report/

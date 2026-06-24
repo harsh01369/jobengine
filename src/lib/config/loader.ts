@@ -6,6 +6,7 @@
 import { prisma } from "@/lib/db";
 import { DEFAULT_SCORING_CONFIG, DEFAULT_APPLICANT_PROFILE } from "./default-profile";
 import type { ScoringConfig, ApplicantProfile } from "./types";
+import { parseList, parseJson } from "@/lib/sql-arrays";
 
 type DbProfile = Awaited<ReturnType<typeof prisma.userProfile.findFirst>>;
 
@@ -16,6 +17,26 @@ function profileToConfig(row: NonNullable<DbProfile>): ScoringConfig {
   // Database arrays/strings override the shipped defaults; anything missing
   // falls through to DEFAULT_SCORING_CONFIG so the engine never crashes on
   // partially-configured profiles.
+  const core = parseList(row.coreSkills);
+  const strong = parseList(row.strongSkills);
+  const ai = parseList(row.aiSkills);
+  const bonus = parseList(row.bonusSkills);
+  const avoid = parseList(row.avoidSkills);
+
+  const targetTitles = parseList(row.targetTitles);
+  const rejectLevels = parseList(row.rejectLevels);
+  const softRejectLevels = parseList(row.softRejectLevels);
+  const rejectExperience = parseList(row.rejectExperience);
+  const nonDevTitles = parseList(row.nonDevTitles);
+
+  const targetRegions = parseList(row.targetRegions);
+  const excludedRegions = parseList(row.excludedRegions);
+
+  const dealbreakers = parseList(row.dealbreakers);
+  const blacklistedCompanies = parseList(row.blacklistedCompanies);
+  const workAuthRestrictions = parseList(row.workAuthRestrictions);
+  const startupSignals = parseList(row.startupSignals);
+
   return {
     name: `${row.firstName} ${row.lastName}`.trim() || DEFAULT_SCORING_CONFIG.name,
     email: row.email,
@@ -23,48 +44,37 @@ function profileToConfig(row: NonNullable<DbProfile>): ScoringConfig {
     portfolioUrl: row.portfolioUrl ?? undefined,
 
     skills: {
-      core: row.coreSkills.length ? row.coreSkills : DEFAULT_SCORING_CONFIG.skills.core,
-      strong: row.strongSkills.length ? row.strongSkills : DEFAULT_SCORING_CONFIG.skills.strong,
-      ai: row.aiSkills.length ? row.aiSkills : DEFAULT_SCORING_CONFIG.skills.ai,
-      bonus: row.bonusSkills.length ? row.bonusSkills : DEFAULT_SCORING_CONFIG.skills.bonus,
-      avoid: row.avoidSkills.length ? row.avoidSkills : DEFAULT_SCORING_CONFIG.skills.avoid,
+      core: core.length ? core : DEFAULT_SCORING_CONFIG.skills.core,
+      strong: strong.length ? strong : DEFAULT_SCORING_CONFIG.skills.strong,
+      ai: ai.length ? ai : DEFAULT_SCORING_CONFIG.skills.ai,
+      bonus: bonus.length ? bonus : DEFAULT_SCORING_CONFIG.skills.bonus,
+      avoid: avoid.length ? avoid : DEFAULT_SCORING_CONFIG.skills.avoid,
     },
 
-    preferredTitles: row.targetTitles.length
-      ? row.targetTitles
-      : DEFAULT_SCORING_CONFIG.preferredTitles,
-    rejectLevels: row.rejectLevels.length
-      ? row.rejectLevels
-      : DEFAULT_SCORING_CONFIG.rejectLevels,
-    softRejectLevels: row.softRejectLevels.length
-      ? row.softRejectLevels
+    preferredTitles: targetTitles.length ? targetTitles : DEFAULT_SCORING_CONFIG.preferredTitles,
+    rejectLevels: rejectLevels.length ? rejectLevels : DEFAULT_SCORING_CONFIG.rejectLevels,
+    softRejectLevels: softRejectLevels.length
+      ? softRejectLevels
       : DEFAULT_SCORING_CONFIG.softRejectLevels,
-    rejectExperience: row.rejectExperience.length
-      ? row.rejectExperience
+    rejectExperience: rejectExperience.length
+      ? rejectExperience
       : DEFAULT_SCORING_CONFIG.rejectExperience,
-    nonDevTitles: row.nonDevTitles.length
-      ? row.nonDevTitles
-      : DEFAULT_SCORING_CONFIG.nonDevTitles,
+    nonDevTitles: nonDevTitles.length ? nonDevTitles : DEFAULT_SCORING_CONFIG.nonDevTitles,
 
-    targetRegions: row.targetRegions.length
-      ? row.targetRegions
-      : DEFAULT_SCORING_CONFIG.targetRegions,
-    excludedRegions: row.excludedRegions,
+    targetRegions: targetRegions.length ? targetRegions : DEFAULT_SCORING_CONFIG.targetRegions,
+    excludedRegions,
 
-    salary: (row.salaryByCurrency as Record<string, { min: number; max: number }> | null) ??
+    salary:
+      parseJson<Record<string, { min: number; max: number }>>(row.salaryByCurrency) ??
       DEFAULT_SCORING_CONFIG.salary,
 
-    dealbreakers: row.dealbreakers.length
-      ? row.dealbreakers
-      : DEFAULT_SCORING_CONFIG.dealbreakers,
-    blacklistedCompanies: row.blacklistedCompanies,
-    workAuthRestrictions: row.workAuthRestrictions.length
-      ? row.workAuthRestrictions
+    dealbreakers: dealbreakers.length ? dealbreakers : DEFAULT_SCORING_CONFIG.dealbreakers,
+    blacklistedCompanies,
+    workAuthRestrictions: workAuthRestrictions.length
+      ? workAuthRestrictions
       : DEFAULT_SCORING_CONFIG.workAuthRestrictions,
     nonEnglishTitleWords: DEFAULT_SCORING_CONFIG.nonEnglishTitleWords,
-    startupSignals: row.startupSignals.length
-      ? row.startupSignals
-      : DEFAULT_SCORING_CONFIG.startupSignals,
+    startupSignals: startupSignals.length ? startupSignals : DEFAULT_SCORING_CONFIG.startupSignals,
   };
 }
 
@@ -111,11 +121,11 @@ export async function getActiveApplicantProfile(): Promise<ApplicantProfile> {
     salaryMin: DEFAULT_APPLICANT_PROFILE.salaryMin,
     salaryPreferred: DEFAULT_APPLICANT_PROFILE.salaryPreferred,
     salaryCurrency: DEFAULT_APPLICANT_PROFILE.salaryCurrency,
-    workAuth: (row.workAuth as ApplicantProfile["workAuth"] | null) ?? {},
+    workAuth: parseJson<ApplicantProfile["workAuth"]>(row.workAuth) ?? {},
     willingToRelocate: row.willingToRelocate,
     remotePreferred: row.remotePreferred,
     languages:
-      (row.languages as { language: string; level: string }[] | null) ??
+      parseJson<{ language: string; level: string }[]>(row.languages) ??
       DEFAULT_APPLICANT_PROFILE.languages,
   };
 }

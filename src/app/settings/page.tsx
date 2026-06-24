@@ -1,6 +1,12 @@
 import { prisma } from "@/lib/db";
+import { parseList } from "@/lib/sql-arrays";
 
 export const dynamic = "force-dynamic";
+
+function asList(value: string): string {
+  const items = parseList(value);
+  return items.length > 0 ? items.join(", ") : "—";
+}
 
 async function getProfile() {
   return prisma.userProfile.findFirst({ orderBy: { createdAt: "asc" } });
@@ -38,22 +44,22 @@ export default async function SettingsPage() {
           </Section>
 
           <Section title="Targets">
-            <Field label="Preferred titles" value={profile.targetTitles.join(", ") || "—"} />
-            <Field label="Target regions" value={profile.targetRegions.join(", ") || "—"} />
-            <Field label="Excluded regions" value={profile.excludedRegions.join(", ") || "—"} />
+            <Field label="Preferred titles" value={asList(profile.targetTitles)} />
+            <Field label="Target regions" value={asList(profile.targetRegions)} />
+            <Field label="Excluded regions" value={asList(profile.excludedRegions)} />
           </Section>
 
           <Section title="Skills">
-            <Field label="Core" value={profile.coreSkills.join(", ") || "—"} />
-            <Field label="Strong" value={profile.strongSkills.join(", ") || "—"} />
-            <Field label="AI" value={profile.aiSkills.join(", ") || "—"} />
-            <Field label="Avoid" value={profile.avoidSkills.join(", ") || "—"} />
+            <Field label="Core" value={asList(profile.coreSkills)} />
+            <Field label="Strong" value={asList(profile.strongSkills)} />
+            <Field label="AI" value={asList(profile.aiSkills)} />
+            <Field label="Avoid" value={asList(profile.avoidSkills)} />
           </Section>
 
           <Section title="Dealbreakers">
-            <Field label="Reject levels" value={profile.rejectLevels.join(", ") || "—"} />
-            <Field label="Reject experience" value={profile.rejectExperience.join(", ") || "—"} />
-            <Field label="Dealbreakers" value={profile.dealbreakers.join(", ") || "—"} />
+            <Field label="Reject levels" value={asList(profile.rejectLevels)} />
+            <Field label="Reject experience" value={asList(profile.rejectExperience)} />
+            <Field label="Dealbreakers" value={asList(profile.dealbreakers)} />
           </Section>
 
           <p className="text-xs text-zinc-600 pt-4 border-t border-zinc-800">

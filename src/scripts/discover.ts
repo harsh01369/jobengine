@@ -1,6 +1,4 @@
 // CLI entry for batch discovery — run via `npm run discover`.
-// Reuses the same logic as POST /api/discover so the cron path and the
-// developer CLI never drift.
 
 import "dotenv/config";
 import { fetchAllSources, type OpportunityChannel } from "@/lib/sources";
@@ -8,6 +6,7 @@ import { scoreJob } from "@/lib/scoring/job-scorer";
 import { getActiveScoringConfig } from "@/lib/config/loader";
 import { prisma, withRetry } from "@/lib/db";
 import { computeDedupHash } from "@/lib/dedup";
+import { serializeList, serializeJson } from "@/lib/sql-arrays";
 
 async function main() {
   const typesEnv = process.env.DISCOVER_TYPES;
@@ -50,6 +49,8 @@ async function main() {
         continue;
       }
 
+      const scoreBreakdownJson = serializeJson(scored.breakdown);
+
       try {
         await withRetry(() =>
           prisma.opportunity.upsert({
@@ -60,7 +61,7 @@ async function main() {
               },
             },
             create: {
-              type: (job.type ?? "JOB") as "JOB" | "FREELANCE",
+              type: (job.type ?? "JOB") as string,
               source: result.source,
               externalId: job.externalId ?? job.url,
               title: job.title,
@@ -70,16 +71,16 @@ async function main() {
               description: job.description ?? "",
               location: job.location,
               salary: job.salary,
-              techStack: job.techStack ?? [],
+              techStack: serializeList(job.techStack ?? []),
               level: job.level,
               postedAt: job.postedAt,
               score: scored.score,
-              scoreBreakdown: scored.breakdown as object,
+              scoreBreakdown: scoreBreakdownJson ?? undefined,
               dedupHash: computeDedupHash(job.title, job.company),
             },
             update: {
               score: scored.score,
-              scoreBreakdown: scored.breakdown as object,
+              scoreBreakdown: scoreBreakdownJson ?? undefined,
               salary: job.salary,
               location: job.location,
               postedAt: job.postedAt,
