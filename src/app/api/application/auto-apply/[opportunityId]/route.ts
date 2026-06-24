@@ -10,6 +10,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { autoApplyToOpportunity } from "@/lib/ats/auto-applier";
+import { checkProfileReadiness } from "@/lib/config/readiness";
 
 export const maxDuration = 300;
 
@@ -35,6 +36,20 @@ export async function POST(
           "Invalid options. Body should be { autoSubmit?: boolean, generateCoverLetter?: boolean } or empty.",
       },
       { status: 400 },
+    );
+  }
+
+  // Block auto-apply when the profile is still seed defaults — the user
+  // would otherwise submit "First Last <user@example.com>" to a real company.
+  const readiness = await checkProfileReadiness();
+  if (!readiness.ready) {
+    return NextResponse.json(
+      {
+        error: "Profile not ready for auto-apply",
+        reasons: readiness.reasons,
+        next: "Visit /settings to complete your profile before applying.",
+      },
+      { status: 412 },
     );
   }
 

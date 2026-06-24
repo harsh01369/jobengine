@@ -20,13 +20,21 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
   const [applyState, setApplyState] = useState<ApplyState>({ kind: "idle" });
   const [autoSubmit, setAutoSubmit] = useState(false);
 
+  function formatReadinessError(body: { error?: string; reasons?: string[]; next?: string }): string {
+    const parts: string[] = [];
+    if (body.error) parts.push(body.error);
+    if (body.reasons?.length) parts.push(...body.reasons);
+    if (body.next) parts.push(body.next);
+    return parts.join(" — ");
+  }
+
   async function generateCover() {
     setCoverState({ kind: "running" });
     try {
       const res = await fetch(`/api/ai/cover-letter/${opportunityId}`, { method: "POST" });
       const body = await res.json();
       if (!res.ok) {
-        setCoverState({ kind: "error", message: body.error ?? "Failed" });
+        setCoverState({ kind: "error", message: formatReadinessError(body) });
         return;
       }
       setCoverState({ kind: "ok", text: body.text });
@@ -45,7 +53,7 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
       });
       const body = await res.json();
       if (!res.ok) {
-        setApplyState({ kind: "error", message: body.error ?? "Failed" });
+        setApplyState({ kind: "error", message: formatReadinessError(body) });
         return;
       }
       setApplyState({
