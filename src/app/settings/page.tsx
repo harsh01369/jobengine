@@ -1,4 +1,15 @@
 import Link from "next/link";
+import {
+  CheckCircle2,
+  AlertTriangle,
+  ArrowRight,
+  User,
+  Target,
+  Zap,
+  ShieldAlert,
+  FolderGit2,
+  FileText,
+} from "lucide-react";
 import { prisma } from "@/lib/db";
 import { parseList } from "@/lib/sql-arrays";
 import { checkProfileReadiness } from "@/lib/config/readiness";
@@ -21,35 +32,42 @@ export default async function SettingsOverviewPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold">Settings overview</h1>
-        <p className="text-sm text-zinc-500 mt-1">
+        <h1 className="text-2xl font-bold tracking-tight">Settings overview</h1>
+        <p className="text-sm text-zinc-500 mt-1.5">
           Tune what JobEngine matches against. Every change clears the scoring cache so the next
           discover run uses the new values.
         </p>
       </header>
 
       <section
-        className={`rounded-xl border p-4 ${
+        className={`rounded-xl border p-4 flex items-start gap-3 ${
           readiness.ready
             ? "border-emerald-900 bg-emerald-950/30"
             : "border-amber-900 bg-amber-950/30"
         }`}
       >
-        <h2 className="font-semibold text-sm">
-          {readiness.ready ? "Profile is ready for real applications" : "Profile needs more work"}
-        </h2>
-        {!readiness.ready && (
-          <ul className="mt-2 text-sm text-amber-200/90 space-y-1 list-disc pl-5">
-            {readiness.reasons.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
+        {readiness.ready ? (
+          <CheckCircle2 className="text-emerald-400 shrink-0 mt-0.5" size={18} />
+        ) : (
+          <AlertTriangle className="text-amber-400 shrink-0 mt-0.5" size={18} />
         )}
-        {readiness.ready && (
-          <p className="text-sm text-emerald-200/90 mt-1">
-            You can use Auto-apply and Generate cover letter on opportunity cards.
-          </p>
-        )}
+        <div className="min-w-0">
+          <h2 className="font-semibold text-sm">
+            {readiness.ready ? "Profile is ready for real applications" : "Profile needs more work"}
+          </h2>
+          {!readiness.ready && (
+            <ul className="mt-2 text-sm text-amber-200/90 space-y-1 list-disc pl-5">
+              {readiness.reasons.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          )}
+          {readiness.ready && (
+            <p className="text-sm text-emerald-200/90 mt-1">
+              You can use Auto-apply and Generate cover letter on opportunity cards.
+            </p>
+          )}
+        </div>
       </section>
 
       {!profile ? (
@@ -64,25 +82,25 @@ export default async function SettingsOverviewPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Snapshot title="Profile" href="/settings/profile">
+          <Snapshot title="Profile" href="/settings/profile" icon={User}>
             <Row label="Name" value={`${profile.firstName} ${profile.lastName}`} />
             <Row label="Email" value={profile.email} />
             <Row label="Location" value={profile.location ?? "—"} />
           </Snapshot>
 
-          <Snapshot title="Targets" href="/settings/targets">
+          <Snapshot title="Targets" href="/settings/targets" icon={Target}>
             <Row label="Titles" value={`${parseList(profile.targetTitles).length} configured`} />
             <Row label="Regions" value={`${parseList(profile.targetRegions).length} configured`} />
             <Row label="Excluded" value={`${parseList(profile.excludedRegions).length} configured`} />
           </Snapshot>
 
-          <Snapshot title="Skills" href="/settings/skills">
+          <Snapshot title="Skills" href="/settings/skills" icon={Zap}>
             <Row label="Core" value={`${parseList(profile.coreSkills).length} skills`} />
             <Row label="Strong" value={`${parseList(profile.strongSkills).length} skills`} />
             <Row label="Avoid" value={`${parseList(profile.avoidSkills).length} skills`} />
           </Snapshot>
 
-          <Snapshot title="Dealbreakers" href="/settings/dealbreakers">
+          <Snapshot title="Dealbreakers" href="/settings/dealbreakers" icon={ShieldAlert}>
             <Row label="Reject levels" value={`${parseList(profile.rejectLevels).length} terms`} />
             <Row
               label="Reject experience"
@@ -94,11 +112,11 @@ export default async function SettingsOverviewPage() {
             />
           </Snapshot>
 
-          <Snapshot title="Projects" href="/settings/projects">
+          <Snapshot title="Projects" href="/settings/projects" icon={FolderGit2}>
             <Row label="Count" value={`${profile.projects.length} projects`} />
           </Snapshot>
 
-          <Snapshot title="CV data" href="/settings/cv">
+          <Snapshot title="CV data" href="/settings/cv" icon={FileText}>
             <Row label="Status" value={profile.cvData ? "Configured" : "Not set"} />
           </Snapshot>
         </div>
@@ -110,20 +128,30 @@ export default async function SettingsOverviewPage() {
 function Snapshot({
   title,
   href,
+  icon: Icon,
   children,
 }: {
   title: string;
   href: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
   children: React.ReactNode;
 }) {
   return (
     <Link
       href={href}
-      className="block rounded-xl border border-zinc-800 bg-zinc-900 p-5 hover:border-emerald-500/40 transition-colors"
+      className="group block rounded-xl border border-zinc-800 bg-zinc-900 p-5 hover:border-emerald-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/20 transition-all"
     >
       <div className="flex items-center justify-between mb-3">
-        <h3 className="font-semibold text-sm">{title}</h3>
-        <span className="text-xs text-zinc-500">Edit →</span>
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-800 text-zinc-400 group-hover:bg-emerald-500/15 group-hover:text-emerald-400 transition-colors">
+            <Icon size={14} />
+          </span>
+          <h3 className="font-semibold text-sm">{title}</h3>
+        </div>
+        <ArrowRight
+          size={14}
+          className="text-zinc-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all"
+        />
       </div>
       <dl className="space-y-1">{children}</dl>
     </Link>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Sparkles, ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { saveCV } from "@/lib/settings/actions";
 import { FormShell, TextArea } from "../_components/form-shell";
@@ -58,15 +59,18 @@ export default async function CVPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-3">
-        <p className="text-sm text-zinc-400">
+      <div className="flex items-center gap-3 rounded-xl border border-emerald-900/40 bg-emerald-950/10 px-4 py-3">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+          <Sparkles size={15} />
+        </span>
+        <p className="text-sm text-zinc-400 flex-1">
           Have a CV already? Upload the PDF and AI fills in everything below for you to review.
         </p>
         <Link
           href="/settings/cv/import"
-          className="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 text-sm font-medium hover:bg-emerald-400"
+          className="flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 text-sm font-medium hover:bg-emerald-400 transition-colors"
         >
-          Import from PDF
+          Import from PDF <ArrowRight size={13} />
         </Link>
       </div>
 

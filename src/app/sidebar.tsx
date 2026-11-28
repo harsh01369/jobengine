@@ -3,27 +3,30 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { LayoutDashboard, Briefcase, FileCheck2, Settings, Menu, X, Star } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 interface NavItem {
   href: string;
   label: string;
+  icon: LucideIcon;
 }
 
 const navSections: { title: string; items: NavItem[] }[] = [
   {
     title: "",
-    items: [{ href: "/", label: "Dashboard" }],
+    items: [{ href: "/", label: "Dashboard", icon: LayoutDashboard }],
   },
   {
     title: "Pipeline",
     items: [
-      { href: "/opportunities", label: "Opportunities" },
-      { href: "/applications", label: "Applications" },
+      { href: "/opportunities", label: "Opportunities", icon: Briefcase },
+      { href: "/applications", label: "Applications", icon: FileCheck2 },
     ],
   },
   {
     title: "Configure",
-    items: [{ href: "/settings", label: "Settings" }],
+    items: [{ href: "/settings", label: "Settings", icon: Settings }],
   },
 ];
 
@@ -41,10 +44,10 @@ export function Sidebar() {
       <button
         type="button"
         onClick={() => setMobileOpen(!mobileOpen)}
-        className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-zinc-900 border border-zinc-800"
+        className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300"
         aria-label="Toggle navigation"
       >
-        <span className="block w-5 h-5 text-zinc-300">{mobileOpen ? "×" : "≡"}</span>
+        {mobileOpen ? <X size={18} /> : <Menu size={18} />}
       </button>
 
       {mobileOpen && (
@@ -61,7 +64,7 @@ export function Sidebar() {
       >
         <div className="px-5 py-5 border-b border-zinc-800">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-emerald-500 shadow-[0_0_20px_-4px_rgba(16,185,129,0.6)] flex items-center justify-center">
               <span className="text-zinc-950 font-bold">J</span>
             </div>
             <div>
@@ -82,17 +85,22 @@ export function Sidebar() {
               <div className="space-y-0.5">
                 {section.items.map((item) => {
                   const active = isActive(item.href);
+                  const Icon = item.icon;
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                         active
                           ? "bg-emerald-500/10 text-emerald-400"
                           : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
                       }`}
                     >
+                      {active && (
+                        <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-emerald-400" />
+                      )}
+                      <Icon size={16} strokeWidth={2} />
                       {item.label}
                     </Link>
                   );
@@ -108,9 +116,9 @@ export function Sidebar() {
               href={process.env.NEXT_PUBLIC_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors"
+              className="flex items-center gap-1.5 text-[11px] text-zinc-500 hover:text-emerald-400 transition-colors"
             >
-              Star on GitHub →
+              <Star size={12} /> Star on GitHub
             </Link>
           ) : (
             <p className="text-[11px] text-zinc-600">JobEngine v0.1</p>

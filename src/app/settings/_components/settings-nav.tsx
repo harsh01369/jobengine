@@ -2,41 +2,53 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  LayoutGrid,
+  User,
+  Target,
+  Zap,
+  ShieldAlert,
+  FolderGit2,
+  FileText,
+} from "lucide-react";
 
 const links = [
-  { href: "/settings", label: "Overview" },
-  { href: "/settings/profile", label: "Profile" },
-  { href: "/settings/targets", label: "Targets" },
-  { href: "/settings/skills", label: "Skills" },
-  { href: "/settings/dealbreakers", label: "Dealbreakers" },
-  { href: "/settings/projects", label: "Projects" },
-  { href: "/settings/cv", label: "CV data" },
+  { href: "/settings", label: "Overview", icon: LayoutGrid },
+  { href: "/settings/profile", label: "Profile", icon: User },
+  { href: "/settings/targets", label: "Targets", icon: Target },
+  { href: "/settings/skills", label: "Skills", icon: Zap },
+  { href: "/settings/dealbreakers", label: "Dealbreakers", icon: ShieldAlert },
+  { href: "/settings/projects", label: "Projects", icon: FolderGit2 },
+  { href: "/settings/cv", label: "CV data", icon: FileText },
 ];
 
 export function SettingsNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="mb-6 border-b border-zinc-800">
-      <ul className="flex flex-wrap gap-1 -mb-px">
+    <nav className="mb-6 -mx-1 overflow-x-auto">
+      <ul className="flex gap-1 px-1 pb-1">
         {links.map((l) => {
           const active = pathname === l.href || (l.href !== "/settings" && pathname.startsWith(l.href));
+          const Icon = l.icon;
           return (
-            <li key={l.href}>
+            <li key={l.href} className="shrink-0">
               <Link
                 href={l.href}
-                className={`inline-block px-3 py-2 text-sm border-b-2 transition-colors ${
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   active
-                    ? "border-emerald-500 text-emerald-400"
-                    : "border-transparent text-zinc-400 hover:text-zinc-200"
+                    ? "bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/30"
+                    : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
                 }`}
               >
+                <Icon size={14} />
                 {l.label}
               </Link>
             </li>
           );
         })}
       </ul>
+      <div className="h-px bg-zinc-800 mt-1" />
     </nav>
   );
 }
