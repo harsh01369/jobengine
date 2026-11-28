@@ -44,7 +44,7 @@ export function Sidebar() {
       <button
         type="button"
         onClick={() => setMobileOpen(!mobileOpen)}
-        className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-zinc-900/90 backdrop-blur border border-white/10 text-zinc-300"
+        className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-white/[0.06] backdrop-blur-xl border border-white/[0.1] text-zinc-300"
         aria-label="Toggle navigation"
       >
         {mobileOpen ? <X size={18} /> : <Menu size={18} />}
