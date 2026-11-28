@@ -13,6 +13,7 @@ import {
 import { prisma } from "@/lib/db";
 import { parseList } from "@/lib/sql-arrays";
 import { checkProfileReadiness } from "@/lib/config/readiness";
+import { Card } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
@@ -39,11 +40,9 @@ export default async function SettingsOverviewPage() {
         </p>
       </header>
 
-      <section
-        className={`rounded-xl border p-4 flex items-start gap-3 ${
-          readiness.ready
-            ? "border-emerald-900 bg-emerald-950/30"
-            : "border-amber-900 bg-amber-950/30"
+      <Card
+        className={`p-4 flex items-start gap-3 ${
+          readiness.ready ? "bg-emerald-500/[0.04] border-emerald-500/20" : "bg-amber-500/[0.04] border-amber-500/20"
         }`}
       >
         {readiness.ready ? (
@@ -56,30 +55,30 @@ export default async function SettingsOverviewPage() {
             {readiness.ready ? "Profile is ready for real applications" : "Profile needs more work"}
           </h2>
           {!readiness.ready && (
-            <ul className="mt-2 text-sm text-amber-200/90 space-y-1 list-disc pl-5">
+            <ul className="mt-2 text-sm text-amber-200/80 space-y-1 list-disc pl-5">
               {readiness.reasons.map((r) => (
                 <li key={r}>{r}</li>
               ))}
             </ul>
           )}
           {readiness.ready && (
-            <p className="text-sm text-emerald-200/90 mt-1">
+            <p className="text-sm text-emerald-200/80 mt-1">
               You can use Auto-apply and Generate cover letter on opportunity cards.
             </p>
           )}
         </div>
-      </section>
+      </Card>
 
       {!profile ? (
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-6">
+        <Card className="p-6">
           <h2 className="font-semibold mb-2">No profile yet</h2>
           <p className="text-sm text-zinc-400 mb-3">
             Seed a default profile to get started, then edit any field.
           </p>
-          <pre className="bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs">
+          <pre className="bg-black/40 border border-white/[0.06] rounded-lg p-3 text-xs font-mono">
             <code>npm run seed:profile</code>
           </pre>
-        </div>
+        </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Snapshot title="Profile" href="/settings/profile" icon={User}>
@@ -137,13 +136,10 @@ function Snapshot({
   children: React.ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      className="group block rounded-xl border border-zinc-800 bg-zinc-900 p-5 hover:border-emerald-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/20 transition-all"
-    >
+    <Card as={Link} href={href} hover className="group block p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-800 text-zinc-400 group-hover:bg-emerald-500/15 group-hover:text-emerald-400 transition-colors">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-400 group-hover:bg-emerald-500/15 group-hover:text-emerald-400 transition-colors">
             <Icon size={14} />
           </span>
           <h3 className="font-semibold text-sm">{title}</h3>
@@ -154,7 +150,7 @@ function Snapshot({
         />
       </div>
       <dl className="space-y-1">{children}</dl>
-    </Link>
+    </Card>
   );
 }
 

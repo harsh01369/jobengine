@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { CheckCircle2, AlertCircle, Loader2, Save } from "lucide-react";
+import { CheckCircle2, AlertCircle, Save } from "lucide-react";
 import type { ActionResult } from "@/lib/settings/actions";
+import { Button } from "@/components/ui/button";
 
 interface FormShellProps {
   title: string;
@@ -34,21 +35,9 @@ export function FormShell({
       <div className="space-y-5">{children}</div>
 
       <div className="flex items-center gap-3 pt-2">
-        <button
-          type="submit"
-          disabled={pending}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-medium text-sm shadow-[0_0_0_1px_rgba(16,185,129,0.15),0_4px_14px_-2px_rgba(16,185,129,0.35)] hover:bg-emerald-400 hover:shadow-[0_0_0_1px_rgba(16,185,129,0.25),0_6px_20px_-2px_rgba(16,185,129,0.45)] transition-all disabled:opacity-60 disabled:shadow-none"
-        >
-          {pending ? (
-            <>
-              <Loader2 size={15} className="animate-spin" /> Saving…
-            </>
-          ) : (
-            <>
-              <Save size={15} /> {submitLabel}
-            </>
-          )}
-        </button>
+        <Button type="submit" loading={pending} loadingLabel="Saving…">
+          <Save size={15} /> {submitLabel}
+        </Button>
         {state && (
           <p
             className={`animate-fade-up flex items-center gap-1.5 text-sm ${
@@ -63,6 +52,11 @@ export function FormShell({
     </form>
   );
 }
+
+const inputClass =
+  "w-full px-3 py-2 bg-black/30 border border-white/[0.08] rounded-lg text-sm text-zinc-100 " +
+  "placeholder:text-zinc-600 focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/10 " +
+  "focus:outline-none transition-colors";
 
 interface FieldProps {
   label: string;
@@ -95,7 +89,7 @@ export function Field({
         defaultValue={defaultValue ?? ""}
         placeholder={placeholder}
         required={required}
-        className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/10 focus:outline-none transition-colors"
+        className={inputClass}
       />
       {hint && <p className="text-[11px] text-zinc-600 mt-1">{hint}</p>}
     </label>
@@ -133,7 +127,7 @@ export function TextArea({
         required={required}
         rows={rows}
         placeholder={placeholder}
-        className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/10 focus:outline-none font-mono transition-colors"
+        className={`${inputClass} font-mono`}
       />
       {hint && <p className="text-[11px] text-zinc-600 mt-1">{hint}</p>}
     </label>
@@ -190,7 +184,7 @@ export function Checkbox({ label, name, defaultChecked, hint }: CheckboxProps) {
           defaultChecked={defaultChecked}
           className="peer sr-only"
         />
-        <span className="absolute inset-0 rounded-full bg-zinc-800 border border-zinc-700 peer-checked:bg-emerald-500/90 peer-checked:border-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500/40 transition-colors" />
+        <span className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.1] peer-checked:bg-emerald-500/90 peer-checked:border-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500/40 transition-colors" />
         <span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-zinc-400 peer-checked:bg-zinc-950 peer-checked:translate-x-4 transition-transform transition-colors" />
       </span>
       <span>

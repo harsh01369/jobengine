@@ -7,7 +7,6 @@ import {
   FileText,
   X,
   Sparkles,
-  Loader2,
   AlertCircle,
   CheckCircle2,
   ArrowRight,
@@ -18,6 +17,9 @@ import { extractCvAction, confirmCvImportAction, type ExtractState } from "@/lib
 import type { ExtractedCV } from "@/lib/cv/extract";
 import type { ActionResult } from "@/lib/settings/actions";
 import { Field, TextArea } from "../../_components/form-shell";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 const initialExtractState: ExtractState = { ok: false, version: 0 };
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
@@ -44,8 +46,8 @@ export default function ImportCVPage() {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-2xl font-bold">Import CV</h1>
-        <p className="text-sm text-zinc-500 mt-1 max-w-xl">
+        <h1 className="text-2xl font-bold tracking-tight">Import CV</h1>
+        <p className="text-sm text-zinc-500 mt-1.5 max-w-xl">
           Upload a PDF or paste your CV text. AI drafts your profile and CV data from it so you
           review and fix anything before it&rsquo;s saved. Nothing is written to your profile
           until you confirm.
@@ -95,8 +97,8 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
                 state === "done"
                   ? "bg-emerald-500/15 text-emerald-400"
                   : state === "active"
-                    ? "bg-zinc-800 text-zinc-100 ring-1 ring-emerald-500/50"
-                    : "bg-zinc-900 text-zinc-600"
+                    ? "bg-white/[0.08] text-zinc-100 ring-1 ring-emerald-500/50"
+                    : "bg-white/[0.03] text-zinc-600"
               }`}
             >
               {state === "done" ? (
@@ -104,7 +106,7 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
               ) : (
                 <span
                   className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${
-                    state === "active" ? "bg-emerald-500 text-zinc-950" : "bg-zinc-800 text-zinc-500"
+                    state === "active" ? "bg-emerald-500 text-zinc-950" : "bg-white/[0.08] text-zinc-500"
                   }`}
                 >
                   {item.n}
@@ -114,7 +116,7 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
             </div>
             {i < items.length - 1 && (
               <div
-                className={`h-px w-8 transition-colors ${step > item.n ? "bg-emerald-500/40" : "bg-zinc-800"}`}
+                className={`h-px w-8 transition-colors ${step > item.n ? "bg-emerald-500/40" : "bg-white/[0.08]"}`}
               />
             )}
           </li>
@@ -187,7 +189,7 @@ function UploadCard({
   }
 
   return (
-    <form action={extractFormAction} className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/30 p-5">
+    <Card as="form" action={extractFormAction} className="space-y-4 p-5">
       <div
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => {
@@ -201,7 +203,7 @@ function UploadCard({
             ? "border-emerald-500 bg-emerald-500/5"
             : file
               ? "border-emerald-500/40 bg-emerald-500/[0.03]"
-              : "border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900/60"
+              : "border-white/[0.1] hover:border-white/20 hover:bg-white/[0.02]"
         }`}
       >
         <input
@@ -266,21 +268,9 @@ function UploadCard({
       )}
 
       <div className="flex items-center gap-3 pt-1">
-        <button
-          type="submit"
-          disabled={extracting || !!fileError}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-medium text-sm hover:bg-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          {extracting ? (
-            <>
-              <Loader2 size={15} className="animate-spin" /> Reading your CV…
-            </>
-          ) : (
-            <>
-              <Sparkles size={15} /> Extract with AI
-            </>
-          )}
-        </button>
+        <Button type="submit" disabled={!!fileError} loading={extracting} loadingLabel="Reading your CV…">
+          <Sparkles size={15} /> Extract with AI
+        </Button>
         {!extractState.ok && extractState.error && (
           <p className="flex items-center gap-1.5 text-sm text-red-400">
             <AlertCircle size={14} /> {extractState.error}
@@ -312,11 +302,11 @@ function UploadCard({
             readOnly
             rows={10}
             value={extractState.rawText}
-            className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-zinc-400 font-mono"
+            className="w-full px-3 py-2 bg-black/30 border border-white/[0.08] rounded-lg text-xs text-zinc-400 font-mono"
           />
         </div>
       )}
-    </form>
+    </Card>
   );
 }
 
@@ -337,7 +327,7 @@ function ReviewCard({
 }) {
   if (saveState?.ok) {
     return (
-      <div className="animate-fade-up rounded-xl border border-emerald-900/40 bg-emerald-950/10 p-6">
+      <Card className="animate-fade-up bg-emerald-500/[0.04] border-emerald-500/20 p-6">
         <div className="flex items-start gap-3">
           <CheckCircle2 className="text-emerald-400 shrink-0 mt-0.5" size={22} />
           <div className="space-y-3">
@@ -356,14 +346,15 @@ function ReviewCard({
             </Link>
           </div>
         </div>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <form
+    <Card
+      as="form"
       action={saveFormAction}
-      className="animate-fade-up space-y-5 rounded-xl border border-emerald-900/40 bg-emerald-950/10 p-5"
+      className="animate-fade-up space-y-5 bg-emerald-500/[0.03] border-emerald-500/20 p-5"
     >
       <header className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
@@ -371,9 +362,9 @@ function ReviewCard({
           <h2 className="text-lg font-semibold">Review before saving</h2>
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
-          <CountBadge n={data.experience.length} label="roles" />
-          <CountBadge n={data.education.length} label="degrees" />
-          <CountBadge n={Object.keys(data.skillSections).length} label="skill groups" />
+          <Badge tone="accent">{data.experience.length} roles</Badge>
+          <Badge tone="accent">{data.education.length} degrees</Badge>
+          <Badge tone="accent">{Object.keys(data.skillSections).length} skill groups</Badge>
         </div>
       </header>
       <p className="text-sm text-zinc-500 -mt-3">
@@ -425,19 +416,9 @@ function ReviewCard({
       />
 
       <div className="flex items-center gap-3 pt-2">
-        <button
-          type="submit"
-          disabled={saving}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-medium text-sm hover:bg-emerald-400 disabled:opacity-60"
-        >
-          {saving ? (
-            <>
-              <Loader2 size={15} className="animate-spin" /> Saving…
-            </>
-          ) : (
-            "Save to profile"
-          )}
-        </button>
+        <Button type="submit" loading={saving} loadingLabel="Saving…">
+          Save to profile
+        </Button>
         <Link href="/settings/cv" className="text-sm text-zinc-500 hover:text-zinc-300">
           Cancel, edit JSON manually instead
         </Link>
@@ -448,14 +429,6 @@ function ReviewCard({
           <AlertCircle size={14} /> {saveState.message}
         </p>
       )}
-    </form>
-  );
-}
-
-function CountBadge({ n, label }: { n: number; label: string }) {
-  return (
-    <span className="rounded-full bg-zinc-900 border border-zinc-800 px-2.5 py-1 text-[11px] text-zinc-400">
-      <span className="text-emerald-400 font-semibold">{n}</span> {label}
-    </span>
+    </Card>
   );
 }

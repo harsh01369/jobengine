@@ -37,8 +37,8 @@ export function SettingsNav() {
                 href={l.href}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   active
-                    ? "bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/30"
-                    : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
+                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                    : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200 border border-transparent"
                 }`}
               >
                 <Icon size={14} />
@@ -48,7 +48,7 @@ export function SettingsNav() {
           );
         })}
       </ul>
-      <div className="h-px bg-zinc-800 mt-1" />
+      <div className="h-px bg-white/[0.06] mt-1" />
     </nav>
   );
 }

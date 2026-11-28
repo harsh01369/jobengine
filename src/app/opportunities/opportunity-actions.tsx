@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Mail, Send, ExternalLink, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { FileText, Mail, Send, ExternalLink, CheckCircle2, AlertCircle } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 interface Props {
   opportunityId: string;
@@ -70,42 +71,35 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
   }
 
   return (
-    <div className="mt-3 pt-3 border-t border-zinc-800 space-y-2">
+    <div className="mt-3 pt-3 border-t border-white/[0.06] space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <a
           href={`/api/cv/download/${opportunityId}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors"
+          className={buttonVariants({ variant: "secondary", size: "sm" })}
         >
           <FileText size={11} /> Tailored CV
         </a>
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={generateCover}
-          disabled={coverState.kind === "running"}
-          className="flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 disabled:opacity-50 transition-colors"
+          loading={coverState.kind === "running"}
+          loadingLabel="Drafting…"
         >
-          {coverState.kind === "running" ? (
-            <Loader2 size={11} className="animate-spin" />
-          ) : (
-            <Mail size={11} />
-          )}
-          {coverState.kind === "running" ? "Drafting…" : "Generate cover letter"}
-        </button>
-        <button
+          <Mail size={11} /> Generate cover letter
+        </Button>
+        <Button
           type="button"
+          size="sm"
           onClick={runApply}
-          disabled={applyState.kind === "running"}
-          className="flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-zinc-950 font-medium disabled:opacity-50 transition-colors"
+          loading={applyState.kind === "running"}
+          loadingLabel="Filling form…"
         >
-          {applyState.kind === "running" ? (
-            <Loader2 size={11} className="animate-spin" />
-          ) : (
-            <Send size={11} />
-          )}
-          {applyState.kind === "running" ? "Filling form…" : "Auto-apply"}
-        </button>
+          <Send size={11} /> Auto-apply
+        </Button>
         <label className="text-[10px] text-zinc-500 flex items-center gap-1 cursor-pointer select-none">
           <input
             type="checkbox"
@@ -126,7 +120,7 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
       </div>
 
       {coverState.kind === "ok" && (
-        <details className="animate-fade-up bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs">
+        <details className="animate-fade-up bg-black/30 border border-white/[0.06] rounded-lg p-3 text-xs">
           <summary className="cursor-pointer text-zinc-400">Cover letter draft (click to expand)</summary>
           <pre className="mt-2 whitespace-pre-wrap text-zinc-300">{coverState.text}</pre>
         </details>

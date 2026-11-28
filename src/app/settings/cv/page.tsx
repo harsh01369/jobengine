@@ -3,6 +3,8 @@ import { Sparkles, ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { saveCV } from "@/lib/settings/actions";
 import { FormShell, TextArea } from "../_components/form-shell";
+import { Card } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +48,7 @@ export default async function CVPage() {
 
   if (!profile) {
     return (
-      <div className="rounded-xl border border-amber-900 bg-amber-950/30 p-5 text-sm">
+      <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-5 text-sm">
         Run <code className="text-amber-300">npm run seed:profile</code> first.
       </div>
     );
@@ -59,20 +61,17 @@ export default async function CVPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3 rounded-xl border border-emerald-900/40 bg-emerald-950/10 px-4 py-3">
+      <Card className="flex items-center gap-3 bg-emerald-500/[0.04] border-emerald-500/20 px-4 py-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
           <Sparkles size={15} />
         </span>
         <p className="text-sm text-zinc-400 flex-1">
           Have a CV already? Upload the PDF and AI fills in everything below for you to review.
         </p>
-        <Link
-          href="/settings/cv/import"
-          className="flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 text-sm font-medium hover:bg-emerald-400 transition-colors"
-        >
+        <Link href="/settings/cv/import" className={buttonVariants({ size: "sm", className: "shrink-0" })}>
           Import from PDF <ArrowRight size={13} />
         </Link>
-      </div>
+      </Card>
 
     <FormShell
       title="CV data"

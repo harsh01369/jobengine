@@ -1,5 +1,6 @@
 import { FileCheck2, Calendar, Send } from "lucide-react";
 import { prisma } from "@/lib/db";
+import { Card } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
@@ -22,19 +23,16 @@ export default async function ApplicationsPage() {
       </header>
 
       {applications.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-zinc-800 p-10 text-center">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-zinc-900 text-zinc-600 mb-3">
+        <Card className="border-dashed p-10 text-center">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/[0.05] text-zinc-600 mb-3">
             <FileCheck2 size={20} />
           </div>
           <p className="text-zinc-400">No applications recorded yet.</p>
-        </div>
+        </Card>
       ) : (
         <div className="space-y-2">
           {applications.map((app) => (
-            <div
-              key={app.id}
-              className="rounded-lg border border-zinc-800 bg-zinc-900 p-4 flex items-center justify-between gap-4 hover:border-zinc-700 transition-colors"
-            >
+            <Card key={app.id} hover className="p-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
                   <Send size={14} />
@@ -50,7 +48,7 @@ export default async function ApplicationsPage() {
                 <Calendar size={12} />
                 {new Date(app.appliedAt).toLocaleDateString()}
               </span>
-            </div>
+            </Card>
           ))}
         </div>
       )}

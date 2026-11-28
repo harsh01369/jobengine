@@ -12,7 +12,7 @@ export default async function SkillsPage() {
 
   if (!profile) {
     return (
-      <div className="rounded-xl border border-amber-900 bg-amber-950/30 p-5 text-sm">
+      <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-5 text-sm">
         Run <code className="text-amber-300">npm run seed:profile</code> first.
       </div>
     );

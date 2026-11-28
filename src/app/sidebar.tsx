@@ -44,7 +44,7 @@ export function Sidebar() {
       <button
         type="button"
         onClick={() => setMobileOpen(!mobileOpen)}
-        className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300"
+        className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-zinc-900/90 backdrop-blur border border-white/10 text-zinc-300"
         aria-label="Toggle navigation"
       >
         {mobileOpen ? <X size={18} /> : <Menu size={18} />}
@@ -58,17 +58,17 @@ export function Sidebar() {
       )}
 
       <nav
-        className={`fixed top-0 left-0 h-full w-[220px] bg-zinc-900 border-r border-zinc-800 flex flex-col z-40 transition-transform duration-300 ${
+        className={`fixed top-0 left-0 h-full w-[220px] bg-zinc-950/60 backdrop-blur-xl border-r border-white/[0.06] flex flex-col z-40 transition-transform duration-300 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        <div className="px-5 py-5 border-b border-zinc-800">
+        <div className="px-5 py-5 border-b border-white/[0.06]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-500 shadow-[0_0_20px_-4px_rgba(16,185,129,0.6)] flex items-center justify-center">
+            <div className="relative w-9 h-9 rounded-lg bg-gradient-to-b from-emerald-300 to-emerald-500 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.4),0_0_20px_-2px_rgba(16,185,129,0.65)] flex items-center justify-center">
               <span className="text-zinc-950 font-bold">J</span>
             </div>
             <div>
-              <h1 className="text-sm font-bold leading-none">JobEngine</h1>
+              <h1 className="text-sm font-semibold leading-none tracking-tight">JobEngine</h1>
               <p className="text-[10px] text-zinc-500 mt-1 leading-none">Open Source</p>
             </div>
           </div>
@@ -78,7 +78,7 @@ export function Sidebar() {
           {navSections.map((section, si) => (
             <div key={si} className={si > 0 ? "mt-5" : ""}>
               {section.title && (
-                <p className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider px-3 mb-1.5">
+                <p className="text-[10px] font-semibold text-zinc-600 uppercase tracking-wider px-3 mb-1.5">
                   {section.title}
                 </p>
               )}
@@ -93,12 +93,12 @@ export function Sidebar() {
                       onClick={() => setMobileOpen(false)}
                       className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                         active
-                          ? "bg-emerald-500/10 text-emerald-400"
-                          : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+                          ? "bg-emerald-500/[0.08] text-emerald-400"
+                          : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
                       }`}
                     >
                       {active && (
-                        <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-emerald-400" />
+                        <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
                       )}
                       <Icon size={16} strokeWidth={2} />
                       {item.label}
@@ -110,7 +110,7 @@ export function Sidebar() {
           ))}
         </div>
 
-        <div className="px-4 py-4 border-t border-zinc-800">
+        <div className="px-4 py-4 border-t border-white/[0.06]">
           {process.env.NEXT_PUBLIC_REPO_URL ? (
             <Link
               href={process.env.NEXT_PUBLIC_REPO_URL}
