@@ -20,12 +20,14 @@
     "cheerio": "^1.0.0",
     "dotenv": "^17.3.1",
     "groq-sdk": "^0.13.0",
+    "lucide-react": "^0.468.0",
     "next": "^15.2.0",
     "pdf-lib": "^1.17.1",
     "playwright": "^1.58.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "rss-parser": "^3.13.0",
+    "unpdf": "^0.12.1",
     "zod": "^4.3.6"
   },
   "devDependencies": {
@@ -41,5 +43,8 @@
     "tailwindcss": "^4.0.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
+  },
+  "overrides": {
+    "canvas": "0.0.0-unused"
   }
 }

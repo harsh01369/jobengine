@@ -5,52 +5,19 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { serializeList, serializeJson } from "@/lib/sql-arrays";
 import { clearConfigCache } from "@/lib/config/loader";
+import {
+  strField,
+  optStrField,
+  intField,
+  listFromTextarea,
+  ensureActiveProfileId,
+  experienceItemSchema,
+  educationItemSchema,
+} from "@/lib/settings/shared";
 
 export interface ActionResult {
   ok: boolean;
   message: string;
-}
-
-// ---------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------
-
-async function ensureActiveProfileId(): Promise<string> {
-  const row = await prisma.userProfile.findFirst({
-    orderBy: { createdAt: "asc" },
-    select: { id: true },
-  });
-  if (!row) {
-    throw new Error(
-      "No UserProfile yet. Run `npm run seed:profile` once to bootstrap the active profile.",
-    );
-  }
-  return row.id;
-}
-
-function listFromTextarea(value: FormDataEntryValue | null): string[] {
-  if (typeof value !== "string") return [];
-  return value
-    .split(/\r?\n|,/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-function strField(form: FormData, key: string): string {
-  const v = form.get(key);
-  return typeof v === "string" ? v.trim() : "";
-}
-
-function optStrField(form: FormData, key: string): string | null {
-  const v = strField(form, key);
-  return v.length > 0 ? v : null;
-}
-
-function intField(form: FormData, key: string): number | null {
-  const v = strField(form, key);
-  if (!v) return null;
-  const n = Number(v);
-  return Number.isFinite(n) && Number.isInteger(n) ? n : null;
 }
 
 function commit(message = "Saved."): ActionResult {
@@ -337,22 +304,6 @@ export async function deleteProject(projectId: string): Promise<ActionResult> {
 // ---------------------------------------------------------------
 // CV DATA (/settings/cv)
 // ---------------------------------------------------------------
-
-const experienceItemSchema = z.object({
-  title: z.string(),
-  company: z.string(),
-  companyNote: z.string().nullable().optional(),
-  dates: z.string(),
-  location: z.string().nullable().optional(),
-  bullets: z.array(z.string()),
-});
-
-const educationItemSchema = z.object({
-  degree: z.string(),
-  institution: z.string(),
-  dates: z.string(),
-  detail: z.string().optional(),
-});
 
 export async function saveCV(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
   try {

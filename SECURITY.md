@@ -21,13 +21,19 @@ The top-level `postcss` dependency is pinned to `^8.5.10` (patched). The bundled
 
 If you find any case where JobEngine does parse user-supplied CSS at runtime, that's a real bug — please report it.
 
+### canvas (optional dependency of `unpdf`) — not installed
+
+`unpdf` (used for CV PDF text extraction in Settings > CV > Import) lists `canvas` as an **optional** dependency, used only by its page-rendering API, which JobEngine never calls — only `extractText`. `canvas` pulls in `@mapbox/node-pre-gyp` → `tar`, which carries several high/critical CVEs (arbitrary file write via crafted archives).
+
+`package.json` pins `canvas` to a nonexistent version via `overrides` so npm skips it entirely on install (optional dependencies are allowed to fail without breaking the install). Confirmed after a clean install: `canvas`, `@mapbox/node-pre-gyp`, and the vulnerable `tar` chain are absent from `node_modules`, and `extractText` still works correctly without them.
+
 ## Threat model
 
 JobEngine is designed to be **self-hosted, single-user**. There is no authentication on API routes by design — each deployment serves one operator who controls the host. If you expose your JobEngine instance to the public internet:
 
 - All API routes become reachable
 - `/api/discover` triggers paid third-party API calls (Adzuna, JSearch, Reed, etc.) against your account
-- The Postgres database has no row-level security
+- The SQLite database file (or Postgres, if you opt into it) has no row-level security — anything with filesystem/DB access can read every table
 - There is no rate limiting
 
 Mitigations for public exposure:

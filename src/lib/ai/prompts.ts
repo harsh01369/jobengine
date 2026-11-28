@@ -125,6 +125,47 @@ Return JSON array of ${maxBullets} indices, most relevant first.`;
 }
 
 // ---------------------------------------------------------------
+// CV EXTRACTION (CV upload -> structured profile/CV data)
+// ---------------------------------------------------------------
+
+export function buildCVExtractionPrompt(rawText: string): { system: string; user: string } {
+  const system = `You are extracting structured data from a CV/resume's raw text.
+
+CRITICAL RULES:
+1. Only extract information that is actually present in the text. Never invent an employer, job title, date, degree, or skill.
+2. If a field isn't in the text, use an empty string "" (or an empty array [] for list fields). Do not write "N/A" or "Unknown".
+3. Keep bullet points close to the original wording. Light cleanup (fixing broken line wraps, removing bullet glyphs) is fine. Do not rewrite or embellish.
+4. Dates: keep whatever format the CV uses (e.g. "Jan 2023 - Present", "2021-2023").
+5. Group skills under short category labels drawn from the CV itself (e.g. "Languages", "Frontend", "Cloud"). If the CV has no skills section, infer at most 2-3 natural categories from technologies mentioned in the experience bullets.
+6. Output ONLY a single JSON object, no markdown fence, no commentary, matching this exact shape:
+
+{
+  "identity": {
+    "firstName": "",
+    "lastName": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "linkedinUrl": "",
+    "githubUrl": "",
+    "portfolioUrl": ""
+  },
+  "summary": "",
+  "experience": [
+    { "title": "", "company": "", "companyNote": "", "dates": "", "location": "", "bullets": [""] }
+  ],
+  "education": [
+    { "degree": "", "institution": "", "dates": "", "detail": "" }
+  ],
+  "skillSections": { "Category name": "comma, separated, skills" }
+}`;
+
+  const user = `Extract structured data from this CV text:\n\n${rawText.slice(0, 12000)}\n\nReturn ONLY the JSON object described, nothing else.`;
+
+  return { system, user };
+}
+
+// ---------------------------------------------------------------
 // JD KEYWORD EXTRACTION (LLM-assisted; complements the regex extractor)
 // ---------------------------------------------------------------
 

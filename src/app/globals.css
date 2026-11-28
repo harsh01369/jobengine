@@ -11,3 +11,9 @@ html, body { height: 100%; }
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb { background: rgb(63 63 70); border-radius: 4px; }
 *::-webkit-scrollbar-thumb:hover { background: rgb(82 82 91); }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { animation: fade-up 0.35s ease-out both; }
