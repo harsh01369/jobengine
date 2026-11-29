@@ -45,7 +45,8 @@ export async function checkProfileReadiness(): Promise<ProfileReadiness> {
 
   // Identity checks
   const fullName = `${profile.firstName} ${profile.lastName}`.trim().toLowerCase();
-  if (PLACEHOLDER_NAME_TOKENS.some((token) => fullName.includes(token))) {
+  const lastNameIsPlaceholder = profile.lastName.trim().toLowerCase() === "last";
+  if (lastNameIsPlaceholder || PLACEHOLDER_NAME_TOKENS.some((token) => fullName.includes(token))) {
     reasons.push("Your name is still set to the seed placeholder. Update it in Settings > Profile.");
   }
   if (PLACEHOLDER_EMAILS.has(profile.email.toLowerCase())) {

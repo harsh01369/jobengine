@@ -44,7 +44,7 @@ npm run discover                   # fetch first batch of jobs from all 43 sourc
 npm run dev                        # open http://localhost:3000
 ```
 
-Prefer Postgres? Change `provider = "sqlite"` to `provider = "postgresql"` in `prisma/schema.prisma`, point `DATABASE_URL` in `.env` at your Postgres 14+ instance (Neon, Supabase, Railway, or self-hosted), then run `npm run db:push`.
+Prefer Postgres? Change `provider = "sqlite"` to `provider = "postgresql"` in `prisma/schema.prisma`, point `DATABASE_URL` in `.env` at your Postgres 14+ instance (Neon, Supabase, Railway, or self-hosted), then run `npm run db:push`. `docker-compose.yml` in the repo root spins up a local Postgres (`docker compose up -d`) if you'd rather not sign up for a hosted one.
 
 Replace the seed placeholders with your real data in **Settings** (`/settings`) — profile, targets, skills, dealbreakers, projects, and CV data all have a proper edit UI. Importing an existing resume from Settings > CV > Import is the fastest way to fill most of it in one pass. The scoring engine reads your profile on every discover run; the CV and cover letter pipelines read your projects and CV data on every apply. JobEngine also blocks auto-apply and cover-letter generation until the seed placeholders are actually replaced, so you can't accidentally send "First Last <user@example.com>" to a real company.
 
