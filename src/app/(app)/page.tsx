@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Briefcase, Sparkles, Send, Search, SlidersHorizontal, ArrowRight, MapPin } from "lucide-react";
+import { Briefcase, Sparkles, Send, Search, SlidersHorizontal, ArrowRight, MapPin, Wand2 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { Card } from "@/components/ui/card";
 import { ScoreBadge } from "@/components/ui/score-badge";
+import { buttonVariants } from "@/components/ui/button";
+import { checkProfileReadiness } from "@/lib/config/readiness";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,7 @@ async function getStats() {
 
 export default async function DashboardPage() {
   const stats = await getStats().catch(() => null);
+  const readiness = await checkProfileReadiness().catch(() => null);
 
   return (
     <div className="p-6 lg:p-10 max-w-6xl mx-auto">
@@ -36,6 +39,24 @@ export default async function DashboardPage() {
           39+ boards aggregated, scored against your profile.
         </p>
       </header>
+
+      {readiness && !readiness.ready && (
+        <Card className="mb-6 flex items-center gap-4 p-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
+            <Wand2 size={16} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-zinc-100">Finish setting up your profile</p>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Auto-apply and cover letters are blocked until this is done, so you can&apos;t
+              accidentally send placeholder data to a real company.
+            </p>
+          </div>
+          <Link href="/onboarding" className={buttonVariants({ size: "sm", className: "shrink-0" })}>
+            Finish setup <ArrowRight size={13} />
+          </Link>
+        </Card>
+      )}
 
       {!stats ? (
         <Card className="p-6">
