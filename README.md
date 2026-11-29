@@ -39,7 +39,7 @@ npx playwright install chromium    # ATS handlers need a real browser, ~200 MB o
 
 npm run db:push                    # create the SQLite database (dev.db) and tables
 npm run seed:profile               # bootstrap a starter UserProfile + sample project + CV stub
-npm run discover                   # fetch first batch of jobs from all 43 sources (3-5 min)
+npm run discover                   # fetch first batch of jobs from all 43 sources (20-30s, sources run in parallel)
 
 npm run dev                        # open http://localhost:3000
 ```
@@ -57,7 +57,7 @@ Once you have opportunities in your dashboard:
 1. Click the **CV icon** on any opportunity row — downloads a PDF with your experience bullets reordered by JD keyword overlap
 2. Click the **cover letter icon** — Groq picks the 2 most relevant projects from your profile, drafts a letter using the keywords surfaced from the JD
 3. Click the **lock icon** to arm auto-submit if you want the handler to actually submit the form once filled, instead of stopping for you to review and click submit yourself — it stays disarmed (fill-only) by default
-4. Click the **send icon** — Playwright opens the ATS form (Greenhouse / Lever / Ashby / generic), uploads the tailored CV, pastes the cover letter, fills work-auth + sponsorship + start-date questions, then either stops for your review or submits, depending on step 3
+4. Click the **send icon** — Playwright opens the ATS form (Greenhouse / Ashby / generic), uploads the tailored CV, pastes the cover letter, fills work-auth + sponsorship + start-date questions, then either stops for your review or submits, depending on step 3
 
 Default fill-only behavior is intentional — first-time users should verify form fills correctly before letting it submit hands-off.
 
@@ -194,16 +194,17 @@ Register in `src/lib/sources/index.ts` under `jobSources` or `freelanceSources`.
 - [x] JD keyword extractor + CV tailoring
 - [x] Tailored CV PDF download per opportunity
 - [x] AI cover letter generator (Groq Llama 3.3 70B)
-- [x] ATS auto-apply (Greenhouse / Lever / Ashby / generic) with safety default of fill-but-don't-submit
+- [x] ATS auto-apply (Greenhouse / Ashby / generic) with safety default of fill-but-don't-submit — Lever adapter exists but is currently returning 0 results, see `src/lib/sources/lever-boards.ts`
 - [x] Settings edit UI for profile, targets, skills, dealbreakers, and projects
 - [x] CV upload + PDF text extraction, with AI drafting and a manual-fallback review screen
 - [x] Onboarding wizard (`/onboarding`) for first-run setup, surfaced via a dashboard banner
+- [x] GitHub CI (typecheck + lint + build on every push/PR), CodeQL, Dependabot
 
 **v0.2 (next)**
 
 - [ ] Live scoring preview (change a skill weight, watch top jobs re-rank)
 - [ ] LLM-driven JD keyword extraction (current path is regex + dictionary only)
-- [ ] GitHub CI (typecheck + build + lint on every PR), Dependabot, CodeQL
+- [ ] Greenhouse handler following iframe-embedded forms on a company's own careers domain (~70% of discovered Greenhouse postings, see `src/lib/ats/greenhouse.ts`)
 
 **v0.3**
 
