@@ -7,7 +7,7 @@
 
 An open-source job search OS you run on your own machine. It pulls listings from 43 job and freelance sources into one feed, scores every listing against a profile you define, generates a tailored CV per role, drafts a cover letter, and can fill in the application form on supported ATS platforms.
 
-Self-hosted. SQLite by default: no external database to provision, no Docker required. No login wall, no account, no telemetry.
+Self-hosted. SQLite by default: no external database to provision, no Docker required. No login wall, no account. JobEngine itself adds zero tracking or analytics of its own; the only telemetry in the stack is Next.js's own anonymous CLI telemetry, which this repo disables by default (`NEXT_TELEMETRY_DISABLED=1` is set in every `next` script in `package.json`) rather than just mentioning it.
 
 ![Dashboard](public/screenshot-dashboard.png)
 
@@ -34,7 +34,7 @@ Any single job board shows a small slice of what's actually out there, and most 
 
 ## What it does
 
-- **43 sources in one feed**: 39 job boards plus 4 freelance/lead boards: Remotive, RemoteOK, WeWorkRemotely, Himalayas, Wellfound, YC Jobs, Hacker News Who's Hiring, JSearch, Adzuna, Reed, Jooble, Greenhouse and Ashby boards across roughly 70 companies, and 30 more. One adapter (Lever) currently returns 0 results, see [Known limitations](#known-limitations).
+- **43 sources in one feed**: 39 job boards plus 4 freelance/lead boards: Remotive, RemoteOK, WeWorkRemotely, Himalayas, Wellfound, YC Jobs, Hacker News Who's Hiring, JSearch, Adzuna, Reed, Jooble, Greenhouse and Ashby boards across roughly 70 companies, and 30 more. On a fresh clone with no optional API keys configured, about 21 of the 43 actually return listings on a given run: 5 require a free key you add yourself (Adzuna, JSearch, Reed, Jooble, Findwork), a few are confirmed blocked or discontinued on the source's own end (see [Known limitations](#known-limitations)), and HTML-scraping sources in general are the most likely to go quiet if the target site changes its markup. This isn't hidden: `npm run discover` prints exactly which sources returned nothing on every run.
 - **Configurable scoring engine**: a pure function that weighs skill match, title match, seniority fit, remote signal, an AI/LLM-experience bonus, and freshness, with penalties for wrong-stack listings and senior-only postings. See the [full table](#scoring-configuration-reference).
 - **JD keyword extraction**: a regex + dictionary pass over every job description that surfaces which of your skills it mentions and which ones it's missing.
 - **A real settings UI**: profile, target titles/regions, skills, dealbreakers, and portfolio projects are all editable from in-app forms. Nothing requires opening Prisma Studio.
@@ -316,7 +316,7 @@ npm run db:push        # apply the schema to your local dev.db
 npm run discover
 ```
 
-Prints a summary: how many listings were inserted, how many were skipped (below your score threshold or hard-rejected), how many were cross-source duplicates, and which of the 43 sources failed for that run. One source timing out or erroring never blocks the others (`Promise.allSettled` in `src/lib/discovery.ts`).
+Prints a summary: how many listings were inserted, how many were skipped (below your score threshold or hard-rejected), how many were cross-source duplicates, which sources errored, and which ran fine but returned zero listings (no key configured, upstream blocked the request, or nothing new posted). One source timing out or erroring never blocks the others (`Promise.allSettled` in `src/lib/discovery.ts`).
 
 ## Status
 
@@ -350,7 +350,9 @@ Prints a summary: how many listings were inserted, how many were skipped (below 
 
 These are documented in the code where they live, not just here. This list exists so you don't have to go find them first.
 
-- **Lever source returns 0 results.** Every known Lever customer account and Lever's own documented example account currently 404 from `api.lever.co`. Confirmed by direct testing; no public deprecation notice found. See `src/lib/sources/lever-boards.ts`.
+- **Several sources need a free API key you provide.** Adzuna, JSearch, Reed, Jooble, and Findwork all require their own key (see `.env.example`); without one they return zero results rather than erroring, which is correct behavior, not a bug, but worth knowing on a fresh clone.
+- **A few sources are confirmed blocked or discontinued upstream, not broken in our code.** Lever (`src/lib/sources/lever-boards.ts`): every known customer account and Lever's own documented example account 404 from `api.lever.co`, confirmed by direct testing, no public deprecation notice found. Wellfound (`src/lib/sources/wellfound.ts`): requests are blocked by DataDome/Cloudflare bot protection on both the GraphQL and HTML fallback paths. Indie Hackers (`src/lib/sources/indie-hackers.ts`): the jobs page now returns HTTP 410 Gone.
+- **The remaining zero-result sources are unconfirmed case by case.** HTML-scraping adapters break silently when the target site changes its markup; `npm run discover` prints exactly which sources returned nothing on a given run so this is never hidden, but a full source-by-source root-cause pass hasn't been done for every one of them.
 - **Greenhouse handler doesn't follow iframe-embedded forms.** It works correctly against direct `boards.greenhouse.io` URLs, but a large share of discovered Greenhouse postings embed the form in an iframe on the company's own careers subdomain, which the handler doesn't currently follow. See `src/lib/ats/greenhouse.ts`.
 - **Ashby handler misses some fields on non-standard markup.** Verified against a real posting: email and resume upload fill correctly, but name/phone/location fields didn't despite being present, likely a label-detection mismatch with that company's specific form structure. See `src/lib/ats/ashby.ts`.
 - **No authentication on API routes.** This is built for self-hosted, single-user use. If you expose your instance beyond localhost, put it behind a reverse proxy with its own auth. See [SECURITY.md](SECURITY.md).

@@ -3,6 +3,10 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 // Indie Hackers: Jobs from bootstrapped/indie companies
 // Scrapes job listings from https://www.indiehackers.com/jobs
 // Typically remote-first roles at small, profitable companies
+//
+// KNOWN BROKEN as of 2026-11-29: the jobs page now returns HTTP 410 Gone.
+// Confirmed by direct request, not a parsing issue in the code below —
+// indiehackers.com appears to have removed or relocated this page.
 
 export const indieHackers: SourceAdapter = {
   name: "indie-hackers",

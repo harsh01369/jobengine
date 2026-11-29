@@ -7,7 +7,12 @@ interface RemoteOKJob {
   id: string;
   slug: string;
   url: string;
-  title: string;
+  // RemoteOK's live API returns the job title under `position`, not
+  // `title` (confirmed: every job in a live pull had `position` and none
+  // had `title`). Keep `title` as a fallback in case that ever changes
+  // back rather than assuming either field is permanent.
+  position?: string;
+  title?: string;
   company: string;
   company_logo: string;
   date: string;
@@ -47,7 +52,7 @@ export const remoteok: SourceAdapter = {
         return {
           source: "remoteok",
           externalId: String(job.id),
-          title: job.title || "Untitled role",
+          title: job.position || job.title || "Untitled role",
           company: job.company || "Unknown",
           url: job.url || `https://remoteok.com/remote-jobs/${job.slug}`,
           description: job.description || "",

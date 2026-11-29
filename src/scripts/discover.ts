@@ -25,6 +25,7 @@ async function main() {
   console.log(`Skipped (zero score): ${stats.skipped}`);
   console.log(`Duplicates (same job, different source): ${stats.duplicates}`);
   console.log(`Sources with errors: ${stats.failedSources.length}${stats.failedSources.length ? ` (${stats.failedSources.join(", ")})` : ""}`);
+  console.log(`Sources with zero results: ${stats.zeroResultSources.length}${stats.zeroResultSources.length ? ` (${stats.zeroResultSources.join(", ")})` : ""}`);
 
   await prisma.$disconnect();
 }

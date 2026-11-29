@@ -16,6 +16,10 @@ export interface DiscoveryStats {
   duplicates: number;
   sources: number;
   failedSources: string[];
+  // Sources that ran without throwing but returned no listings at all —
+  // distinct from failedSources, since a source can legitimately return an
+  // empty array (no key configured, upstream blocked us, nothing posted).
+  zeroResultSources: string[];
 }
 
 export async function runDiscovery(
@@ -28,12 +32,17 @@ export async function runDiscovery(
   let skipped = 0;
   let duplicates = 0;
   const failedSources: string[] = [];
+  const zeroResultSources: string[] = [];
 
   for (const result of results) {
     if (result.error) {
       console.error(`[discover] source "${result.source}" failed:`, result.error);
       failedSources.push(result.source);
       continue;
+    }
+
+    if (result.jobs.length === 0) {
+      zeroResultSources.push(result.source);
     }
 
     for (const job of result.jobs) {
@@ -122,5 +131,5 @@ export async function runDiscovery(
     }
   }
 
-  return { inserted, skipped, duplicates, sources: results.length, failedSources };
+  return { inserted, skipped, duplicates, sources: results.length, failedSources, zeroResultSources };
 }

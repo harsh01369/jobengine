@@ -41,5 +41,6 @@ export async function POST(req: Request) {
     duplicates: stats.duplicates,
     sources: stats.sources,
     failedSources: stats.failedSources.slice(0, 20),
+    zeroResultSources: stats.zeroResultSources.slice(0, 20),
   });
 }
