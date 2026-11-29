@@ -2,6 +2,11 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
 // HiringCafe: Defensive adapter that tries API first, then HTML scraping
 // API structure is not fully documented, so this is extra resilient
+//
+// KNOWN BROKEN as of 2026-11-29: both the API and HTML search paths now
+// return HTTP 403 with a Cloudflare "Just a moment..." bot-challenge page,
+// confirmed by direct request. Same class of block as wellfound.ts; not
+// fixable without a real browser/stealth layer this project doesn't have.
 
 function stripHtml(html: string): string {
   return html

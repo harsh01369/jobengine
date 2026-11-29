@@ -2,6 +2,11 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
 // Reddit r/slavelabour: Free JSON API, filter [Task] posts
 // Lower-budget tasks but high volume. Skip tasks under $50.
+//
+// KNOWN BROKEN as of 2026-11-29: shares the exact same root cause as
+// reddit-forhire.ts — Reddit's JSON endpoint now returns 403 unauthenticated
+// regardless of User-Agent, and old.reddit.com redirects to a login page.
+// See that file for the full verification notes.
 
 interface RedditPost {
   data: {

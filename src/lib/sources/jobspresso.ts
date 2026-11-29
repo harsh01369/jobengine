@@ -2,6 +2,30 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
 // Jobspresso: Curated remote engineering jobs
 // Scrapes job listings from jobspresso.co
+//
+// FIXED 2026-11-29: the old category URL (jobspresso.co/remotework/engineering/)
+// now 301-redirects to a single job's detail page rather than a listing —
+// confirmed live (res.redirected === true, res.url ends in /job/<slug>/).
+// Jobspresso's main listing widget (`<ul class="job_listings">`) also now
+// requires JavaScript to populate client-side, so neither the old URL nor
+// JSON-LD scraping of the listing page works anymore. They do ship a
+// crawler-friendly static fallback list alongside it though
+// (`<div id="jp-crawl-jobs-1">`, a plain `<li><a>Title</a> at Company
+// (Location) <time datetime="...">` list) — parsing that directly is now
+// the primary strategy below, with the old JSON-LD path kept as a fallback
+// in case a single-job redirect happens to be the response again.
+
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&#8211;/g, "–")
+    .replace(/&#8217;/g, "’")
+    .replace(/&#038;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'");
+}
 
 function urlToId(url: string): string {
   try {
@@ -18,7 +42,7 @@ export const jobspresso: SourceAdapter = {
   async fetch(): Promise<RawOpportunity[]> {
     try {
       const res = await fetch(
-        "https://jobspresso.co/remotework/engineering/",
+        "https://jobspresso.co/remote-software-jobs/",
         {
           headers: { "User-Agent": "jobengine/0.1 (job-search-tool)" },
           signal: AbortSignal.timeout(15000),
@@ -33,7 +57,42 @@ export const jobspresso: SourceAdapter = {
       const results: RawOpportunity[] = [];
       const seen = new Set<string>();
 
-      // Try JSON-LD structured data
+      // Primary: the crawler-friendly static list Jobspresso ships
+      // alongside their JS-rendered listing widget.
+      const crawlListMatch = html.match(
+        /<div id="jp-crawl-jobs-1"[^>]*>[\s\S]*?<ul>([\s\S]*?)<\/ul>/,
+      );
+      if (crawlListMatch) {
+        const itemRegex =
+          /<li>\s*<a href="([^"]+)">([^<]+)<\/a>\s*at\s*([^(<]+?)\s*\(([^)]+)\)\s*<time datetime="([^"]+)"/g;
+        let m;
+        while ((m = itemRegex.exec(crawlListMatch[1])) !== null) {
+          const [, url, rawTitle, rawCompany, location, dateStr] = m;
+          if (seen.has(url)) continue;
+          seen.add(url);
+
+          const title = decodeEntities(rawTitle.trim());
+          results.push({
+            source: "jobspresso",
+            externalId: `jp-${urlToId(url)}`,
+            title,
+            company: decodeEntities(rawCompany.trim()),
+            url,
+            description: "",
+            location: decodeEntities(location.trim()) || "Remote",
+            techStack: extractTechStack(title),
+            postedAt: dateStr ? new Date(dateStr) : undefined,
+          });
+        }
+      }
+
+      if (results.length > 0) {
+        console.log(`  jobspresso: found ${results.length} jobs from the crawler list`);
+        return results;
+      }
+
+      // Fallback: try JSON-LD structured data (covers the case where the
+      // response is a single job's detail page rather than a listing)
       const jsonLdMatches = html.matchAll(
         /<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi
       );

@@ -47,7 +47,8 @@ export function scoreJob(
   // --- BLACKLISTED COMPANIES ---
   const companyLower = (company ?? "").toLowerCase();
   for (const spam of config.blacklistedCompanies) {
-    if (text.includes(spam) || companyLower.includes(spam)) {
+    const spamLower = spam.toLowerCase();
+    if (text.includes(spamLower) || companyLower.includes(spamLower)) {
       flags.push(`Blacklisted company: ${spam}`);
       return ZERO_RESULT;
     }

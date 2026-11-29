@@ -3,9 +3,19 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 // Himalayas Extended: Fetches pages 1-5 (offset 50-250) from Himalayas API
 // to supplement the main himalayas adapter which only fetches page 0.
 // https://himalayas.app/jobs/api
-
+//
+// NOTE: despite the file name and export, this has nothing to do with
+// nodesk.co — it's a second Himalayas pagination pass (same as the file's
+// own header always said). Kept as-is rather than renamed/removed to avoid
+// touching index.ts's import graph in an otherwise-unrelated bug fix; worth
+// a real rename in a follow-up pass.
+//
+// Field names below were fixed 2026-11-29 to match Himalayas's actual live
+// API shape (see himalayas.ts for the same fix and full explanation) — this
+// file was a copy of the main adapter and had drifted identically out of
+// sync, filtering out every single job via `job.id`, which no longer exists.
 interface HimalayasJob {
-  id: string;
+  guid: string;
   title: string;
   excerpt: string;
   description: string;
@@ -13,15 +23,12 @@ interface HimalayasJob {
   companyLogo: string;
   applicationLink: string;
   categories: string[];
-  tags: string[];
   seniority: string[];
-  locations: string[];
-  timezones: string[];
-  publishedDate: string;
-  salary?: string;
+  locationRestrictions: string[];
+  pubDate: number;
   minSalary?: number;
   maxSalary?: number;
-  salaryCurrency?: string;
+  currency?: string;
 }
 
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -50,24 +57,24 @@ export const nodesk: SourceAdapter = {
         const data = (await res.json()) as { jobs: HimalayasJob[] };
         if (!data.jobs?.length) break;
 
-        for (const job of data.jobs.filter(j => j.id)) {
+        for (const job of data.jobs.filter(j => j.guid)) {
           const salary =
             job.minSalary && job.maxSalary
-              ? `${job.salaryCurrency || "$"}${job.minSalary.toLocaleString()} - ${job.salaryCurrency || "$"}${job.maxSalary.toLocaleString()}`
-              : job.salary || undefined;
+              ? `${job.currency || "$"}${job.minSalary.toLocaleString()} - ${job.currency || "$"}${job.maxSalary.toLocaleString()}`
+              : undefined;
 
           allJobs.push({
             source: "himalayas-extended",
-            externalId: job.id,
+            externalId: job.guid,
             title: job.title || "Untitled role",
             company: job.companyName || "Unknown",
-            url: job.applicationLink || `https://himalayas.app/jobs/${job.id}`,
+            url: job.applicationLink || job.guid,
             description: job.description || job.excerpt,
-            location: job.locations?.join(", ") || "Remote",
+            location: job.locationRestrictions?.join(", ") || "Remote",
             salary,
-            techStack: [...extractTechStack(job.description || ""), ...(job.tags || [])],
+            techStack: [...extractTechStack(job.description || ""), ...(job.categories || [])],
             level: job.seniority?.join(", "),
-            postedAt: job.publishedDate ? new Date(job.publishedDate) : undefined,
+            postedAt: job.pubDate ? new Date(job.pubDate * 1000) : undefined,
           });
         }
 

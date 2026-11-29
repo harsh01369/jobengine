@@ -2,6 +2,11 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
 // EuropeRemotely: Remote jobs for European timezones
 // Scrapes job listings from europeremotely.com
+//
+// KNOWN BROKEN as of 2026-11-29: returns HTTP 403 with the body "The
+// content of the page cannot be displayed" (a WAF block page, tag
+// "DMNDT_3" in an HTML comment), confirmed by direct request with the
+// same User-Agent this adapter sends. Not a parsing issue.
 
 function urlToId(url: string): string {
   try {

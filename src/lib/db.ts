@@ -29,7 +29,14 @@ export async function withRetry<T>(
         msg.includes("connection") ||
         msg.includes("ECONNRESET") ||
         msg.includes("ETIMEDOUT") ||
-        msg.includes("P1017");
+        msg.includes("P1017") ||
+        // SQLite lock contention: entirely normal under concurrent access
+        // (e.g. `npm run dev` in one terminal, `npm run discover` in
+        // another, both against the same dev.db), but none of the checks
+        // above ever match it, so this was never actually retried.
+        msg.includes("database is locked") ||
+        msg.includes("SQLITE_BUSY") ||
+        msg.includes("P2034");
 
       if (!isConnectionError || attempt === maxRetries) throw err;
 

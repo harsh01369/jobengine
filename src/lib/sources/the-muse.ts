@@ -3,6 +3,13 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 // The Muse: Free public API, no auth required
 // Unfiltered endpoint: https://www.themuse.com/api/public/jobs?page=0&descending=true
 // Category/level filters return 0 results as of 2026-03, so we fetch unfiltered and filter in code.
+//
+// KNOWN BROKEN as of 2026-11-29: this endpoint now returns an HTTP 404 (an
+// actual Next.js error page, not an empty JSON result) for every page and
+// every path variant tried (/api/public/jobs, /api/public/v2/jobs). The
+// main site itself is still up, so The Muse appears to have discontinued
+// or relocated this public API without a redirect. No working alternative
+// endpoint found.
 
 interface MuseJob {
   id: number;

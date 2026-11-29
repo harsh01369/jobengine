@@ -7,15 +7,29 @@
 import { chromium, Browser, BrowserContext, Page } from "playwright";
 
 let browser: Browser | null = null;
+// Tracks an in-flight launch so concurrent callers (e.g. a user clicking
+// "apply" on two opportunities before the first finishes) await the same
+// browser instance instead of each independently racing past the null
+// check and launching (and leaking) their own Chromium process.
+let launching: Promise<Browser> | null = null;
 
 async function getBrowser(): Promise<Browser> {
-  if (!browser || !browser.isConnected()) {
-    browser = await chromium.launch({
-      headless: process.env.JOBENGINE_HEADLESS !== "false",
-      args: ["--no-sandbox", "--disable-blink-features=AutomationControlled"],
-    });
+  if (browser && browser.isConnected()) return browser;
+  if (!launching) {
+    launching = chromium
+      .launch({
+        headless: process.env.JOBENGINE_HEADLESS !== "false",
+        args: ["--no-sandbox", "--disable-blink-features=AutomationControlled"],
+      })
+      .then((b) => {
+        browser = b;
+        return b;
+      })
+      .finally(() => {
+        launching = null;
+      });
   }
-  return browser;
+  return launching;
 }
 
 export async function getApplicationPage(): Promise<{ page: Page; context: BrowserContext }> {

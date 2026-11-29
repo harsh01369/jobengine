@@ -1,8 +1,16 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
 // Freelancer.com: Active projects API
-// Requires FREELANCER_API_TOKEN for authenticated access
-// Falls back to public endpoint if no token
+// Optionally authenticated with FREELANCER_API_TOKEN, but the "active
+// projects" endpoint used below genuinely works unauthenticated too
+// (confirmed live, 2026-11-29: 50 real projects with no token at all).
+//
+// FIXED 2026-11-29: this file's own comment always said "falls back to
+// the public endpoint if no token," but the code never actually did that —
+// it returned an empty array immediately whenever FREELANCER_API_TOKEN
+// wasn't set, which on a fresh clone is always, so this source silently
+// never ran for anyone. Now it always attempts the fetch and only adds
+// the auth header when a token happens to be configured.
 
 interface FreelancerProject {
   id: number;
@@ -38,11 +46,6 @@ export const freelancerCom: SourceAdapter = {
 
   async fetch(): Promise<RawOpportunity[]> {
     const token = process.env.FREELANCER_API_TOKEN;
-    if (!token) {
-      console.log("  freelancer-com: skipped (no FREELANCER_API_TOKEN)");
-      return [];
-    }
-
     const allJobs: RawOpportunity[] = [];
     const skillIds = Object.values(SKILL_IDS);
 
@@ -56,14 +59,14 @@ export const freelancerCom: SourceAdapter = {
         project_types: "fixed,hourly",
       });
 
+      const headers: Record<string, string> = {
+        "User-Agent": "jobengine/0.1 (job-search-tool)",
+      };
+      if (token) headers["freelancer-oauth-v1"] = token;
+
       const res = await fetch(
         `https://www.freelancer.com/api/projects/0.1/projects/active?${params}`,
-        {
-          headers: {
-            "freelancer-oauth-v1": token,
-            "User-Agent": "jobengine/0.1 (job-search-tool)",
-          },
-        }
+        { headers },
       );
       if (!res.ok) {
         console.error(`  freelancer-com: API returned ${res.status}`);

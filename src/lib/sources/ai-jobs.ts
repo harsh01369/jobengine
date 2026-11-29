@@ -3,6 +3,15 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
 // AI Jobs: AI/ML specific job listings
 // Scrapes job listings from aijobs.net
+//
+// AMBIGUOUS as of 2026-11-29, not confirmed fixable or confirmed dead. The
+// homepage now serves a completely different "foorilla" platform (its own
+// branding, nav sections /work/ /build/ /meet/ /research/ /code/ /media/
+// /hiring/) with no JobPosting JSON-LD and no /job/ links anywhere on it.
+// /work/ and /api/list/ both 301-redirect elsewhere, and the nav includes
+// /dashboard/ and /account/, suggesting listings may now sit behind a
+// login. Didn't find a working public listing endpoint in a real attempt;
+// not guessing at one. Worth a fresh look, not assumed permanently dead.
 
 function urlToStableId(url: string): string {
   try {

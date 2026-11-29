@@ -3,6 +3,12 @@ import { RawOpportunity, SourceAdapter } from "./types";
 // DevITJobs: Free public API for developer/IT jobs
 // Replaces Remote.co (dead, connection timeouts)
 // https://devitjobs.com/api/jobslight
+//
+// KNOWN BROKEN as of 2026-11-29: this endpoint now 302-redirects to
+// https://devitjobs.jobcopilot.com/signup — DevITJobs appears to have
+// migrated/pivoted to a "JobCopilot" product behind a signup wall. `fetch`
+// follows the redirect automatically, lands on an HTML page, and `res.json()`
+// throws, landing in the catch block below. No working public API found.
 
 interface DevITJob {
   _id: string;

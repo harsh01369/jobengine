@@ -3,6 +3,15 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 // The Muse Extended: Fetches pages 5-14 from The Muse public API
 // to supplement the main the-muse adapter which fetches pages 0-4.
 // https://www.themuse.com/api/public/jobs?page=N&descending=true
+//
+// NOTE: despite the file name and export, this has nothing to do with
+// startupjobs.pro or similar — it's a second The Muse pagination pass.
+// Kept as-is rather than renamed to avoid touching index.ts's import graph
+// in an otherwise-unrelated bug fix; worth a real rename in a follow-up.
+//
+// KNOWN BROKEN as of 2026-11-29: shares the exact same root cause as
+// the-muse.ts — the public API now 404s entirely. See that file for the
+// full verification notes.
 
 interface MuseJob {
   id: number;

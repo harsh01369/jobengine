@@ -2,6 +2,11 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
 // CrunchBoard: TechCrunch job board for tech/startup roles
 // Scrapes job listings from crunchboard.com
+//
+// KNOWN BROKEN as of 2026-11-29: returns HTTP 403 with Cloudflare's "CNAME
+// Cross-User Banned" error page, confirmed by direct request. This means
+// Cloudflare has banned the site's own CNAME/hosting setup — the site
+// appears to be down for everyone, not specifically blocking us.
 
 function urlToId(url: string): string {
   try {

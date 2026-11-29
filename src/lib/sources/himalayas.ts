@@ -3,8 +3,15 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 // Himalayas: Free API, global remote jobs
 // https://himalayas.app/jobs/api
 
+// Himalayas's API has drifted from the shape this adapter originally assumed
+// (confirmed live, 2026-11-29): no `id` field (the old filter/externalId
+// source), `locations` is now `locationRestrictions`, `publishedDate` is now
+// `pubDate` and is a Unix epoch in SECONDS (not an ISO string — multiplying
+// by 1000 is required or every job silently gets a 1970 postedAt), and
+// `salaryCurrency` is now `currency`. `guid` is the stable per-job id AND
+// already a full URL to the posting, so it also works as a URL fallback.
 interface HimalayasJob {
-  id: string;
+  guid: string;
   title: string;
   excerpt: string;
   description: string;
@@ -12,15 +19,12 @@ interface HimalayasJob {
   companyLogo: string;
   applicationLink: string;
   categories: string[];
-  tags: string[];
   seniority: string[];
-  locations: string[];
-  timezones: string[];
-  publishedDate: string;
-  salary?: string;
+  locationRestrictions: string[];
+  pubDate: number;
   minSalary?: number;
   maxSalary?: number;
-  salaryCurrency?: string;
+  currency?: string;
 }
 
 export const himalayas: SourceAdapter = {
@@ -35,24 +39,24 @@ export const himalayas: SourceAdapter = {
       if (!res.ok) return [];
       const data = await res.json() as { jobs: HimalayasJob[] };
 
-      return data.jobs.filter(job => job.id).map((job) => {
+      return data.jobs.filter(job => job.guid).map((job) => {
         const salary =
           job.minSalary && job.maxSalary
-            ? `${job.salaryCurrency || "$"}${job.minSalary.toLocaleString()} - ${job.salaryCurrency || "$"}${job.maxSalary.toLocaleString()}`
-            : job.salary || undefined;
+            ? `${job.currency || "$"}${job.minSalary.toLocaleString()} - ${job.currency || "$"}${job.maxSalary.toLocaleString()}`
+            : undefined;
 
         return {
           source: "himalayas",
-          externalId: job.id,
+          externalId: job.guid,
           title: job.title || "Untitled role",
           company: job.companyName || "Unknown",
-          url: job.applicationLink || `https://himalayas.app/jobs/${job.id}`,
+          url: job.applicationLink || job.guid,
           description: job.description || job.excerpt,
-          location: job.locations?.join(", ") || "Remote",
+          location: job.locationRestrictions?.join(", ") || "Remote",
           salary,
-          techStack: [...extractTechStack(job.description || ""), ...(job.tags || [])],
+          techStack: [...extractTechStack(job.description || ""), ...(job.categories || [])],
           level: job.seniority?.join(", "),
-          postedAt: job.publishedDate ? new Date(job.publishedDate) : undefined,
+          postedAt: job.pubDate ? new Date(job.pubDate * 1000) : undefined,
         };
       });
     } catch {

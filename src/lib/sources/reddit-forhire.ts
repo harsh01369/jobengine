@@ -2,6 +2,16 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
 // Reddit r/forhire: Free JSON API, filter [Hiring] posts
 // High quality freelance/contract opportunities
+//
+// KNOWN BROKEN as of 2026-11-29: www.reddit.com/....json now returns HTTP
+// 403 for an unauthenticated request regardless of User-Agent string tried
+// (a generic one, the exact one below, and a Reddit-API-style
+// "platform:appid:version (by /u/user)" one all got the same 403).
+// old.reddit.com/....json returns 200 but redirects to a login page
+// (reason=lor2) rather than JSON. This looks like Reddit now requires
+// OAuth for this endpoint rather than a solvable User-Agent/format issue —
+// fixing it for real would mean implementing Reddit OAuth, out of scope
+// for a source adapter.
 
 interface RedditPost {
   data: {
