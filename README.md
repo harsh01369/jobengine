@@ -46,7 +46,7 @@ npm run dev                        # open http://localhost:3000
 
 Prefer Postgres? Change `provider = "sqlite"` to `provider = "postgresql"` in `prisma/schema.prisma`, point `DATABASE_URL` in `.env` at your Postgres 14+ instance (Neon, Supabase, Railway, or self-hosted), then run `npm run db:push`. `docker-compose.yml` in the repo root spins up a local Postgres (`docker compose up -d`) if you'd rather not sign up for a hosted one.
 
-Replace the seed placeholders with your real data in **Settings** (`/settings`) — profile, targets, skills, dealbreakers, projects, and CV data all have a proper edit UI. Importing an existing resume from Settings > CV > Import is the fastest way to fill most of it in one pass. The scoring engine reads your profile on every discover run; the CV and cover letter pipelines read your projects and CV data on every apply. JobEngine also blocks auto-apply and cover-letter generation until the seed placeholders are actually replaced, so you can't accidentally send "First Last <user@example.com>" to a real company.
+Open `http://localhost:3000/onboarding` to replace the seed placeholders with your real data — a five-step wizard for profile, skills, targets, a project, and your CV. You can also edit any of it directly from **Settings** (`/settings`) at any time; every field there has a proper edit UI, and importing an existing resume from Settings > CV > Import is the fastest way to fill most of it in one pass. The scoring engine reads your profile on every discover run; the CV and cover letter pipelines read your projects and CV data on every apply. JobEngine also blocks auto-apply and cover-letter generation until the seed placeholders are actually replaced, so you can't accidentally send "First Last <user@example.com>" to a real company.
 
 ## How the apply flow works
 
@@ -72,13 +72,19 @@ src/
 │   │   ├── cv/download/[opportunityId]/route.ts     # GET: tailored CV PDF
 │   │   ├── ai/cover-letter/[opportunityId]/route.ts # POST: Groq cover letter
 │   │   └── application/auto-apply/[opportunityId]/route.ts  # POST: full apply flow
-│   ├── opportunities/page.tsx                       # Browse + apply UI (real data table)
-│   ├── applications/page.tsx                        # Track sent applications
-│   ├── settings/                                    # Edit UI: profile, targets, skills,
-│   │   │                                             # dealbreakers, projects, CV data + import
-│   │   └── _components/, cv/, projects/, ...
-│   ├── sidebar.tsx, topbar.tsx                       # App chrome
-│   └── page.tsx                                     # Dashboard
+│   ├── (app)/                                        # Route group: everything with the sidebar/topbar chrome
+│   │   ├── layout.tsx                                # Sidebar + topbar, wraps everything below
+│   │   ├── opportunities/page.tsx                    # Browse + apply UI (real data table)
+│   │   ├── applications/page.tsx                     # Track sent applications
+│   │   ├── settings/                                 # Edit UI: profile, targets, skills,
+│   │   │   │                                          # dealbreakers, projects, CV data + import
+│   │   │   └── _components/, cv/, projects/, ...
+│   │   ├── sidebar.tsx, topbar.tsx                   # App chrome
+│   │   └── page.tsx                                  # Dashboard
+│   ├── onboarding/                                   # First-run wizard, outside (app) so it renders
+│   │   │                                              # full-screen with no sidebar/topbar
+│   │   └── profile/, skills/, targets/, project/, cv/, done/
+│   └── layout.tsx                                    # True root: <html>/<body> + fonts only
 ├── components/ui/                                    # Shared primitives: Card, Button, Badge,
 │                                                       # ScoreBadge, Table, Logo
 ├── lib/
@@ -191,10 +197,10 @@ Register in `src/lib/sources/index.ts` under `jobSources` or `freelanceSources`.
 - [x] ATS auto-apply (Greenhouse / Lever / Ashby / generic) with safety default of fill-but-don't-submit
 - [x] Settings edit UI for profile, targets, skills, dealbreakers, and projects
 - [x] CV upload + PDF text extraction, with AI drafting and a manual-fallback review screen
+- [x] Onboarding wizard (`/onboarding`) for first-run setup, surfaced via a dashboard banner
 
 **v0.2 (next)**
 
-- [ ] Onboarding wizard reusing the Settings forms
 - [ ] Live scoring preview (change a skill weight, watch top jobs re-rank)
 - [ ] LLM-driven JD keyword extraction (current path is regex + dictionary only)
 - [ ] GitHub CI (typecheck + build + lint on every PR), Dependabot, CodeQL
