@@ -316,6 +316,7 @@ export async function saveCV(_prev: ActionResult | null, form: FormData): Promis
     const experienceRaw = strField(form, "experience");
     const educationRaw = strField(form, "education");
     const skillSectionsRaw = strField(form, "skillSections");
+    const cvTemplate = strField(form, "cvTemplate") === "modern" ? "modern" : "classic";
 
     let experience: z.infer<typeof experienceItemSchema>[];
     try {
@@ -352,12 +353,14 @@ export async function saveCV(_prev: ActionResult | null, form: FormData): Promis
         experience: JSON.stringify(experience),
         education: JSON.stringify(education),
         skillSections: JSON.stringify(skillSections),
+        cvTemplate,
       },
       update: {
         summary,
         experience: JSON.stringify(experience),
         education: JSON.stringify(education),
         skillSections: JSON.stringify(skillSections),
+        cvTemplate,
       },
     });
     return commit("CV saved.");

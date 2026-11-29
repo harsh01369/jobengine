@@ -5,7 +5,19 @@
 import { prisma } from "@/lib/db";
 import { getActiveApplicantProfile } from "@/lib/config/loader";
 import { parseList, parseJson } from "@/lib/sql-arrays";
-import type { CVSourceData, ExperienceEntry, ProjectEntry, EducationEntry } from "./cv-generator";
+import type { CVSourceData, ExperienceEntry, ProjectEntry, EducationEntry, CVTemplate } from "./cv-generator";
+
+// Separate from loadCVSourceData() on purpose: which template to render is a
+// rendering concern, not part of the CV's actual content, so it doesn't
+// belong on CVSourceData itself.
+export async function loadCVTemplate(): Promise<CVTemplate> {
+  const profile = await prisma.userProfile.findFirst({
+    orderBy: { createdAt: "asc" },
+    select: { cvData: { select: { cvTemplate: true } } },
+  });
+  const value = profile?.cvData?.cvTemplate;
+  return value === "modern" ? "modern" : "classic";
+}
 
 interface RawExperienceRow {
   title: string;

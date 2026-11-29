@@ -78,13 +78,80 @@ export function tailorCV(cv: CVSourceData, analysis: JDAnalysis | null): CVSourc
 // PDF RENDERING
 // ============================================================
 
-const PAGE_MARGIN = 50;
-const LINE_HEIGHT = 14;
-const SECTION_GAP = 10;
-const ITEM_GAP = 5;
-const BODY_FONT_SIZE = 10;
-const HEADING_FONT_SIZE = 11;
-const NAME_FONT_SIZE = 18;
+// Two layouts, selected by the user in Settings > CV. Both are single-column
+// with no graphics or multi-column boxes on purpose: a multi-column resume
+// can read out of order to an ATS text extractor, which defeats the point of
+// a "tailored CV" entirely. The two templates differ in typography, color,
+// and rhythm only, never in reading order.
+export type CVTemplate = "classic" | "modern";
+
+interface RGB {
+  r: number;
+  g: number;
+  b: number;
+}
+
+interface TemplateTheme {
+  margin: number;
+  lineHeight: number;
+  sectionGap: number;
+  itemGap: number;
+  bodySize: number;
+  headingSize: number;
+  nameSize: number;
+  textColor: RGB;
+  mutedColor: RGB;
+  accentColor: RGB;
+  ruleColor: RGB;
+  ruleThickness: number;
+  nameUsesAccent: boolean;
+  headingUsesAccent: boolean;
+  headerRule: boolean; // extra rule under the contact block, before the first section
+}
+
+const THEMES: Record<CVTemplate, TemplateTheme> = {
+  classic: {
+    margin: 50,
+    lineHeight: 14,
+    sectionGap: 10,
+    itemGap: 5,
+    bodySize: 10,
+    headingSize: 11,
+    nameSize: 18,
+    textColor: { r: 0.1, g: 0.1, b: 0.12 },
+    mutedColor: { r: 0.35, g: 0.35, b: 0.38 },
+    accentColor: { r: 0.1, g: 0.1, b: 0.12 },
+    ruleColor: { r: 0.7, g: 0.7, b: 0.72 },
+    ruleThickness: 0.5,
+    nameUsesAccent: false,
+    headingUsesAccent: false,
+    headerRule: false,
+  },
+  modern: {
+    margin: 50,
+    lineHeight: 15,
+    sectionGap: 12,
+    itemGap: 6,
+    bodySize: 10,
+    headingSize: 10,
+    nameSize: 21,
+    textColor: { r: 0.12, g: 0.12, b: 0.14 },
+    mutedColor: { r: 0.4, g: 0.4, b: 0.43 },
+    // Deep, print-safe emerald. Dark enough to stay legible at small sizes
+    // on a laser printer or a recruiter's screen.
+    accentColor: { r: 0.02, g: 0.4, b: 0.32 },
+    ruleColor: { r: 0.02, g: 0.4, b: 0.32 },
+    ruleThickness: 1.2,
+    nameUsesAccent: true,
+    // Letter-spaced headings ("S U M M A R Y") were tried and dropped: some
+    // ATS parsers look for exact section-header keywords ("Experience",
+    // "Education") to segment a resume, and the inserted spaces break that
+    // exact match. Color and rule weight carry the visual distinction
+    // instead, without touching the heading text itself.
+    headingUsesAccent: true,
+    headerRule: true,
+  },
+};
 
 interface RenderContext {
   page: PDFPage;
@@ -93,38 +160,48 @@ interface RenderContext {
   cursorY: number;
   pageWidth: number;
   pageHeight: number;
+  theme: TemplateTheme;
 }
 
-function drawText(ctx: RenderContext, text: string, opts: { bold?: boolean; size?: number; indent?: number } = {}): void {
-  const size = opts.size ?? BODY_FONT_SIZE;
+function drawText(
+  ctx: RenderContext,
+  text: string,
+  opts: { bold?: boolean; size?: number; indent?: number; color?: RGB } = {},
+): void {
+  const size = opts.size ?? ctx.theme.bodySize;
   const font = opts.bold ? ctx.bold : ctx.font;
-  const x = PAGE_MARGIN + (opts.indent ?? 0);
+  const x = ctx.theme.margin + (opts.indent ?? 0);
+  const c = opts.color ?? ctx.theme.textColor;
   ctx.page.drawText(text, {
     x,
     y: ctx.cursorY,
     size,
     font,
-    color: rgb(0.1, 0.1, 0.12),
+    color: rgb(c.r, c.g, c.b),
   });
 }
 
 function moveDown(ctx: RenderContext, lines = 1): void {
-  ctx.cursorY -= LINE_HEIGHT * lines;
+  ctx.cursorY -= ctx.theme.lineHeight * lines;
 }
 
 function addSectionGap(ctx: RenderContext): void {
-  ctx.cursorY -= SECTION_GAP;
+  ctx.cursorY -= ctx.theme.sectionGap;
 }
 
 function addItemGap(ctx: RenderContext): void {
-  ctx.cursorY -= ITEM_GAP;
+  ctx.cursorY -= ctx.theme.itemGap;
 }
 
-function drawWrappedText(ctx: RenderContext, text: string, opts: { bold?: boolean; size?: number; indent?: number } = {}): void {
-  const size = opts.size ?? BODY_FONT_SIZE;
+function drawWrappedText(
+  ctx: RenderContext,
+  text: string,
+  opts: { bold?: boolean; size?: number; indent?: number; color?: RGB } = {},
+): void {
+  const size = opts.size ?? ctx.theme.bodySize;
   const font = opts.bold ? ctx.bold : ctx.font;
   const indent = opts.indent ?? 0;
-  const maxWidth = ctx.pageWidth - PAGE_MARGIN * 2 - indent;
+  const maxWidth = ctx.pageWidth - ctx.theme.margin * 2 - indent;
 
   const words = text.split(/\s+/);
   let line = "";
@@ -146,22 +223,26 @@ function drawWrappedText(ctx: RenderContext, text: string, opts: { bold?: boolea
 }
 
 function drawHorizontalRule(ctx: RenderContext): void {
+  const c = ctx.theme.ruleColor;
   ctx.page.drawLine({
-    start: { x: PAGE_MARGIN, y: ctx.cursorY + 6 },
-    end: { x: ctx.pageWidth - PAGE_MARGIN, y: ctx.cursorY + 6 },
-    thickness: 0.5,
-    color: rgb(0.7, 0.7, 0.72),
+    start: { x: ctx.theme.margin, y: ctx.cursorY + 6 },
+    end: { x: ctx.pageWidth - ctx.theme.margin, y: ctx.cursorY + 6 },
+    thickness: ctx.theme.ruleThickness,
+    color: rgb(c.r, c.g, c.b),
   });
   moveDown(ctx, 0.5);
 }
 
 function drawSectionHeading(ctx: RenderContext, label: string): void {
-  drawText(ctx, label.toUpperCase(), { bold: true, size: HEADING_FONT_SIZE });
+  const color = ctx.theme.headingUsesAccent ? ctx.theme.accentColor : ctx.theme.textColor;
+  drawText(ctx, label.toUpperCase(), { bold: true, size: ctx.theme.headingSize, color });
   moveDown(ctx);
   drawHorizontalRule(ctx);
 }
 
-export async function renderCVToPDF(cv: CVSourceData): Promise<Uint8Array> {
+export async function renderCVToPDF(cv: CVSourceData, template: CVTemplate = "classic"): Promise<Uint8Array> {
+  const theme = THEMES[template] ?? THEMES.classic;
+
   const doc = await PDFDocument.create();
   const page = doc.addPage([612, 792]); // US Letter
   const { width, height } = page.getSize();
@@ -173,19 +254,27 @@ export async function renderCVToPDF(cv: CVSourceData): Promise<Uint8Array> {
     page,
     font,
     bold,
-    cursorY: height - PAGE_MARGIN,
+    cursorY: height - theme.margin,
     pageWidth: width,
     pageHeight: height,
+    theme,
   };
 
   // --- HEADER ---
-  drawText(ctx, cv.identity.fullName, { bold: true, size: NAME_FONT_SIZE });
+  drawText(ctx, cv.identity.fullName, {
+    bold: true,
+    size: theme.nameSize,
+    color: theme.nameUsesAccent ? theme.accentColor : theme.textColor,
+  });
   moveDown(ctx, 1.6);
-  drawText(ctx, cv.identity.contactLine, { size: BODY_FONT_SIZE - 1 });
+  drawText(ctx, cv.identity.contactLine, { size: theme.bodySize - 1, color: theme.mutedColor });
   moveDown(ctx);
   if (cv.identity.linksLine) {
-    drawText(ctx, cv.identity.linksLine, { size: BODY_FONT_SIZE - 1 });
+    drawText(ctx, cv.identity.linksLine, { size: theme.bodySize - 1, color: theme.mutedColor });
     moveDown(ctx);
+  }
+  if (theme.headerRule) {
+    drawHorizontalRule(ctx);
   }
   addSectionGap(ctx);
 
@@ -200,15 +289,15 @@ export async function renderCVToPDF(cv: CVSourceData): Promise<Uint8Array> {
   if (Object.keys(cv.skills).length > 0) {
     drawSectionHeading(ctx, "Skills");
     for (const [category, list] of Object.entries(cv.skills)) {
-      const labelWidth = bold.widthOfTextAtSize(`${category}:  `, BODY_FONT_SIZE);
+      const labelWidth = bold.widthOfTextAtSize(`${category}:  `, theme.bodySize);
       drawText(ctx, `${category}:`, { bold: true });
       // Render the list on the same line by setting a temporary indent
       ctx.page.drawText(`  ${list}`, {
-        x: PAGE_MARGIN + labelWidth,
+        x: theme.margin + labelWidth,
         y: ctx.cursorY,
-        size: BODY_FONT_SIZE,
+        size: theme.bodySize,
         font,
-        color: rgb(0.1, 0.1, 0.12),
+        color: rgb(theme.textColor.r, theme.textColor.g, theme.textColor.b),
       });
       moveDown(ctx);
     }
@@ -221,14 +310,17 @@ export async function renderCVToPDF(cv: CVSourceData): Promise<Uint8Array> {
     for (const exp of cv.experience) {
       const heading = `${exp.title}, ${exp.company}`;
       const right = `${exp.dates}${exp.location ? "   " + exp.location : ""}`;
-      drawText(ctx, heading, { bold: true });
-      const rightWidth = font.widthOfTextAtSize(right, BODY_FONT_SIZE - 1);
+      drawText(ctx, heading, {
+        bold: true,
+        color: theme.nameUsesAccent ? theme.accentColor : theme.textColor,
+      });
+      const rightWidth = font.widthOfTextAtSize(right, theme.bodySize - 1);
       ctx.page.drawText(right, {
-        x: width - PAGE_MARGIN - rightWidth,
+        x: width - theme.margin - rightWidth,
         y: ctx.cursorY,
-        size: BODY_FONT_SIZE - 1,
+        size: theme.bodySize - 1,
         font,
-        color: rgb(0.35, 0.35, 0.38),
+        color: rgb(theme.mutedColor.r, theme.mutedColor.g, theme.mutedColor.b),
       });
       moveDown(ctx);
 
@@ -244,7 +336,10 @@ export async function renderCVToPDF(cv: CVSourceData): Promise<Uint8Array> {
   if (cv.projects.length > 0) {
     drawSectionHeading(ctx, "Projects");
     for (const proj of cv.projects) {
-      drawText(ctx, `${proj.name} - ${proj.tech}`, { bold: true });
+      drawText(ctx, `${proj.name} - ${proj.tech}`, {
+        bold: true,
+        color: theme.nameUsesAccent ? theme.accentColor : theme.textColor,
+      });
       moveDown(ctx);
       for (const bullet of proj.bullets) {
         drawWrappedText(ctx, `• ${bullet}`, { indent: 8 });
@@ -260,10 +355,10 @@ export async function renderCVToPDF(cv: CVSourceData): Promise<Uint8Array> {
     for (const edu of cv.education) {
       drawText(ctx, edu.degree, { bold: true });
       moveDown(ctx);
-      drawText(ctx, `${edu.institution}   ${edu.dates}`, { size: BODY_FONT_SIZE - 1 });
+      drawText(ctx, `${edu.institution}   ${edu.dates}`, { size: theme.bodySize - 1, color: theme.mutedColor });
       moveDown(ctx);
       if (edu.detail) {
-        drawText(ctx, edu.detail, { size: BODY_FONT_SIZE - 1 });
+        drawText(ctx, edu.detail, { size: theme.bodySize - 1, color: theme.mutedColor });
         moveDown(ctx);
       }
     }

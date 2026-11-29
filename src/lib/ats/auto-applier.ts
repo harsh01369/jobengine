@@ -20,7 +20,7 @@ import { randomBytes } from "crypto";
 
 import { prisma, withRetry } from "@/lib/db";
 import { renderCVToPDF, tailorCV } from "@/lib/cv/cv-generator";
-import { loadCVSourceData } from "@/lib/cv/loader";
+import { loadCVSourceData, loadCVTemplate } from "@/lib/cv/loader";
 import { analyzeJD } from "@/lib/cv/keyword-extractor";
 import { getActiveScoringConfig } from "@/lib/config/loader";
 import { generateCoverLetter } from "@/lib/ai/cover-letter";
@@ -54,11 +54,14 @@ export async function autoApplyToOpportunity(
   }
 
   // 1. Render tailored CV ---------------------------------------------------
-  const config = await getActiveScoringConfig();
-  const cvSource = await loadCVSourceData();
+  const [config, cvSource, template] = await Promise.all([
+    getActiveScoringConfig(),
+    loadCVSourceData(),
+    loadCVTemplate(),
+  ]);
   const analysis = opportunity.description ? analyzeJD(opportunity.description, config) : null;
   const tailored = analysis ? tailorCV(cvSource, analysis) : cvSource;
-  const pdfBytes = await renderCVToPDF(tailored);
+  const pdfBytes = await renderCVToPDF(tailored, template);
 
   // 2. Write to temp file (handlers upload from disk) -----------------------
   const tempDir = join(tmpdir(), "jobengine-cv");

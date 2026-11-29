@@ -7,7 +7,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { renderCVToPDF, tailorCV } from "@/lib/cv/cv-generator";
-import { loadCVSourceData } from "@/lib/cv/loader";
+import { loadCVSourceData, loadCVTemplate } from "@/lib/cv/loader";
 import { analyzeJD } from "@/lib/cv/keyword-extractor";
 import { getActiveScoringConfig } from "@/lib/config/loader";
 
@@ -28,7 +28,7 @@ export async function GET(
       return NextResponse.json({ error: "Opportunity not found" }, { status: 404 });
     }
 
-    const cvSource = await loadCVSourceData();
+    const [cvSource, template] = await Promise.all([loadCVSourceData(), loadCVTemplate()]);
 
     let cvData = cvSource;
     if (tailored && opportunity.description) {
@@ -37,7 +37,7 @@ export async function GET(
       cvData = tailorCV(cvSource, analysis);
     }
 
-    const pdfBytes = await renderCVToPDF(cvData);
+    const pdfBytes = await renderCVToPDF(cvData, template);
 
     const filename = `CV_${slugify(cvSource.identity.fullName)}_${slugify(opportunity.company)}.pdf`;
 

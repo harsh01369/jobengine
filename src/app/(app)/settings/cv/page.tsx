@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Sparkles, ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { saveCV } from "@/lib/settings/actions";
-import { FormShell, TextArea } from "../_components/form-shell";
+import { FormShell, TextArea, Segmented } from "../_components/form-shell";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -78,6 +78,17 @@ export default async function CVPage() {
       description="Used by the tailored CV PDF download. Edit directly here, or use Import from PDF above to draft it from an existing CV."
       action={saveCV}
     >
+      <Segmented
+        label="PDF template"
+        name="cvTemplate"
+        defaultValue={cvData?.cvTemplate ?? "classic"}
+        options={[
+          { value: "classic", label: "Classic" },
+          { value: "modern", label: "Modern" },
+        ]}
+        hint="Classic: plain black text, grey rules. Modern: accent-colored headings and header rule. Both are single-column and ATS-safe."
+      />
+
       <TextArea
         label="Summary"
         name="summary"

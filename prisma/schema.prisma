@@ -247,6 +247,8 @@ model UserCVData {
   education   String
   // JSON: { Languages: [...], Frontend: [...], ... }
   skillSections String
+  // Which PDF layout renderCVToPDF uses: "classic" or "modern"
+  cvTemplate  String      @default("classic")
 
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt

@@ -166,6 +166,46 @@ export function ListInput({ label, name, hint, defaultValue, rows = 4 }: ListInp
   );
 }
 
+interface SegmentedProps {
+  label: string;
+  name: string;
+  hint?: string;
+  options: { value: string; label: string }[];
+  defaultValue: string;
+}
+
+// Native radio inputs under the hood (so this posts with the rest of the
+// form like any other field) styled as a segmented control, same visual
+// language as the theme toggle in the topbar.
+export function Segmented({ label, name, hint, options, defaultValue }: SegmentedProps) {
+  return (
+    <div>
+      <span className="block text-xs font-medium text-zinc-400 mb-1.5 light:text-zinc-600">{label}</span>
+      <div
+        role="radiogroup"
+        aria-label={label}
+        className="inline-flex items-center rounded-md border border-zinc-800 bg-zinc-950 p-0.5 light:border-zinc-200 light:bg-white"
+      >
+        {options.map((opt) => (
+          <label key={opt.value} className="cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              value={opt.value}
+              defaultChecked={defaultValue === opt.value}
+              className="peer sr-only"
+            />
+            <span className="block rounded px-3 py-1.5 text-sm text-zinc-400 transition-colors peer-checked:bg-zinc-800 peer-checked:text-zinc-100 light:text-zinc-500 light:peer-checked:bg-zinc-100 light:peer-checked:text-zinc-900">
+              {opt.label}
+            </span>
+          </label>
+        ))}
+      </div>
+      {hint && <p className="text-[11px] text-zinc-600 mt-1.5 light:text-zinc-400">{hint}</p>}
+    </div>
+  );
+}
+
 interface CheckboxProps {
   label: string;
   name: string;
