@@ -149,63 +149,6 @@ async function trySelectOption(
   }
 }
 
-// Try to select a radio button matching a value
-async function trySelectRadio(
-  page: Page,
-  container: string,
-  desiredValue: string
-): Promise<boolean> {
-  try {
-    const desired = desiredValue.toLowerCase();
-    const radios = await page.$$(`${container} input[type="radio"]`);
-
-    for (const radio of radios) {
-      // Check the radio's associated label text
-      const id = await radio.getAttribute("id");
-      let labelText = "";
-
-      if (id) {
-        labelText = await page
-          .$eval(`label[for="${id}"]`, (el) => (el.textContent || "").trim().toLowerCase())
-          .catch(() => "");
-      }
-
-      // Also check value attribute
-      const value = ((await radio.getAttribute("value")) || "").toLowerCase();
-
-      if (labelText === desired || value === desired || labelText.includes(desired)) {
-        await radio.click();
-        return true;
-      }
-    }
-
-    return false;
-  } catch {
-    return false;
-  }
-}
-
-async function fillField(
-  page: Page,
-  selector: string,
-  value: string,
-  fieldName: string,
-  result: ATSResult
-): Promise<void> {
-  try {
-    const el = await page.$(selector);
-    if (el) {
-      await el.scrollIntoViewIfNeeded().catch(() => {});
-      await page.fill(selector, value);
-      result.fieldsCompleted.push(fieldName);
-    } else {
-      result.fieldsFailed.push(fieldName);
-    }
-  } catch {
-    result.fieldsFailed.push(fieldName);
-  }
-}
-
 /**
  * Try multiple selectors for a field — Greenhouse uses different ID patterns
  * across classic, modern, and embedded form versions.
