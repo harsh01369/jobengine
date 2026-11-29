@@ -83,7 +83,7 @@ export const freelancerCom: SourceAdapter = {
         allJobs.push({
           source: "freelancer-com",
           externalId: String(project.id),
-          title: project.title,
+          title: project.title || "Untitled project",
           company: project.owner?.username || "Unknown",
           url: `https://www.freelancer.com/projects/${project.seo_url}`,
           description: descText,

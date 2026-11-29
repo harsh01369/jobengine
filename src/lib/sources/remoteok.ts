@@ -47,14 +47,14 @@ export const remoteok: SourceAdapter = {
         return {
           source: "remoteok",
           externalId: String(job.id),
-          title: job.title,
-          company: job.company,
+          title: job.title || "Untitled role",
+          company: job.company || "Unknown",
           url: job.url || `https://remoteok.com/remote-jobs/${job.slug}`,
           description: job.description || "",
           location: job.location || "Remote",
           salary,
           techStack: [...extractTechStack(job.description || ""), ...(job.tags || [])],
-          postedAt: new Date(job.date),
+          postedAt: job.date ? new Date(job.date) : undefined,
           type: isFreelance ? "FREELANCE" : undefined,
         };
       });

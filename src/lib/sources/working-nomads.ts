@@ -40,8 +40,8 @@ export const workingNomads: SourceAdapter = {
         .map((job) => ({
           source: "working-nomads",
           externalId: String(job.id),
-          title: job.title,
-          company: job.company_name,
+          title: job.title || "Untitled role",
+          company: job.company_name || "Unknown",
           url: job.url,
           description: job.description || "",
           location: job.location || "Remote",

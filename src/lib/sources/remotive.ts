@@ -43,14 +43,14 @@ export const remotive: SourceAdapter = {
           allJobs.push({
             source: "remotive",
             externalId: String(job.id),
-            title: job.title,
-            company: job.company_name,
+            title: job.title || "Untitled role",
+            company: job.company_name || "Unknown",
             url: job.url,
-            description: job.description,
+            description: job.description || "",
             location: job.candidate_required_location || "Remote",
             salary: job.salary || undefined,
-            techStack: [...extractTechStack(job.description), ...job.tags],
-            postedAt: new Date(job.publication_date),
+            techStack: [...extractTechStack(job.description || ""), ...(job.tags || [])],
+            postedAt: job.publication_date ? new Date(job.publication_date) : undefined,
             type: isFreelance ? "FREELANCE" : undefined,
           });
         }

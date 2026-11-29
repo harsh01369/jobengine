@@ -46,8 +46,8 @@ export const jobicy: SourceAdapter = {
           allJobs.push({
             source: "jobicy",
             externalId: String(job.id),
-            title: job.jobTitle,
-            company: job.companyName,
+            title: job.jobTitle || "Untitled role",
+            company: job.companyName || "Unknown",
             url: job.url,
             description: job.jobDescription || job.jobExcerpt,
             location: job.jobGeo || "Remote",

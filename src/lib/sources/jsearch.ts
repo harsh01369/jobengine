@@ -74,8 +74,8 @@ export const jsearch: SourceAdapter = {
           allJobs.push({
             source: "jsearch",
             externalId: job.job_id,
-            title: job.job_title,
-            company: job.employer_name,
+            title: job.job_title || "Untitled role",
+            company: job.employer_name || "Unknown",
             companyUrl: job.employer_website,
             url: job.job_apply_link,
             description: job.job_description || "",

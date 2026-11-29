@@ -118,7 +118,7 @@ export const theMuse: SourceAdapter = {
           allJobs.push({
             source: "the-muse",
             externalId: String(job.id),
-            title: job.name,
+            title: job.name || "Untitled role",
             company: job.company?.name || "Unknown",
             url:
               job.refs?.landing_page ||

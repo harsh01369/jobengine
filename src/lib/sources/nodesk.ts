@@ -59,8 +59,8 @@ export const nodesk: SourceAdapter = {
           allJobs.push({
             source: "himalayas-extended",
             externalId: job.id,
-            title: job.title,
-            company: job.companyName,
+            title: job.title || "Untitled role",
+            company: job.companyName || "Unknown",
             url: job.applicationLink || `https://himalayas.app/jobs/${job.id}`,
             description: job.description || job.excerpt,
             location: job.locations?.join(", ") || "Remote",

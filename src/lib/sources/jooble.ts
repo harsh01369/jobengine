@@ -75,7 +75,7 @@ export const jooble: SourceAdapter = {
           allJobs.push({
             source: "jooble",
             externalId: job.id || job.link,
-            title: job.title,
+            title: job.title || "Untitled role",
             company: job.company || "Unknown",
             url: job.link,
             description: job.snippet || "",

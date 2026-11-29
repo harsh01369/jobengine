@@ -61,8 +61,8 @@ export const dynamiteJobs: SourceAdapter = {
           allJobs.push({
             source: "remoteok-tags",
             externalId: jobId,
-            title: job.title,
-            company: job.company,
+            title: job.title || "Untitled role",
+            company: job.company || "Unknown",
             url: job.url || `https://remoteok.com/remote-jobs/${job.slug}`,
             description: job.description || "",
             location: job.location || "Remote",

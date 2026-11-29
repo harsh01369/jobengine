@@ -59,7 +59,7 @@ export const adzuna: SourceAdapter = {
             seen.add(dedupeKey);
 
             // Also deduplicate by title+company (same listing, different IDs)
-            const titleKey = `${country.code}-${(job.company?.display_name || "").toLowerCase()}-${job.title.toLowerCase().slice(0, 80)}`;
+            const titleKey = `${country.code}-${(job.company?.display_name || "").toLowerCase()}-${(job.title || "").toLowerCase().slice(0, 80)}`;
             if (seen.has(titleKey)) continue;
             seen.add(titleKey);
 
@@ -71,7 +71,7 @@ export const adzuna: SourceAdapter = {
             allJobs.push({
               source: `adzuna-${country.code}`,
               externalId: String(job.id),
-              title: job.title,
+              title: job.title || "Untitled role",
               company: job.company?.display_name || "Unknown",
               url: job.redirect_url,
               description: job.description || "",

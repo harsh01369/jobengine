@@ -65,7 +65,7 @@ export const reed: SourceAdapter = {
           allJobs.push({
             source: "reed",
             externalId: String(job.jobId),
-            title: job.jobTitle,
+            title: job.jobTitle || "Untitled role",
             company: job.employerName || "Unknown",
             url: job.jobUrl || `https://www.reed.co.uk/jobs/${job.jobId}`,
             description: job.jobDescription || "",

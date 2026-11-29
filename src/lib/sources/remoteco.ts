@@ -52,7 +52,7 @@ export const remoteco: SourceAdapter = {
           return {
             source: "devitjobs",
             externalId: job._id,
-            title: job.name,
+            title: job.name || "Untitled role",
             company: job.company || "Unknown",
             url: job.redirectJobUrl || `https://devitjobs.com/jobs/${job._id}`,
             description: "",

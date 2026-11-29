@@ -76,7 +76,7 @@ export const leverBoards: SourceAdapter = {
           allJobs.push({
             source: "lever-boards",
             externalId: `lever-${slug}-${posting.id}`,
-            title: posting.text,
+            title: posting.text || "Untitled role",
             company: slug.charAt(0).toUpperCase() + slug.slice(1),
             url: posting.hostedUrl,
             description: description.slice(0, 5000),
