@@ -48,7 +48,7 @@ export default async function TargetsPage() {
         hint="Hard reject. Any opportunity mentioning these regions is dropped. Useful if you cannot legally work somewhere."
       />
 
-      <fieldset className="border border-white/[0.08] rounded-lg p-4 space-y-3">
+      <fieldset className="border border-zinc-800 rounded-lg p-4 space-y-3">
         <legend className="text-xs font-medium text-zinc-500 px-2">Remote preference</legend>
         <Checkbox
           label="I prefer remote roles"

@@ -26,8 +26,8 @@ export function SettingsNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="mb-6 -mx-1 overflow-x-auto">
-      <ul className="flex gap-1 px-1 pb-1">
+    <nav className="mb-6 -mx-1 overflow-x-auto border-b border-zinc-800">
+      <ul className="flex gap-1 px-1">
         {links.map((l) => {
           const active = pathname === l.href || (l.href !== "/settings" && pathname.startsWith(l.href));
           const Icon = l.icon;
@@ -35,10 +35,10 @@ export function SettingsNav() {
             <li key={l.href} className="shrink-0">
               <Link
                 href={l.href}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
                   active
-                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                    : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200 border border-transparent"
+                    ? "border-emerald-400 text-zinc-100"
+                    : "border-transparent text-zinc-500 hover:text-zinc-200"
                 }`}
               >
                 <Icon size={14} />
@@ -48,7 +48,6 @@ export function SettingsNav() {
           );
         })}
       </ul>
-      <div className="h-px bg-white/[0.06] mt-1" />
     </nav>
   );
 }

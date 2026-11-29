@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Mail, Send, ExternalLink, CheckCircle2, AlertCircle } from "lucide-react";
+import { FileText, Mail, Send, ExternalLink, CheckCircle2, AlertCircle, X, Copy, Check } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 interface Props {
@@ -21,6 +21,7 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
   >({ kind: "idle" });
   const [applyState, setApplyState] = useState<ApplyState>({ kind: "idle" });
   const [autoSubmit, setAutoSubmit] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   function formatReadinessError(body: { error?: string; reasons?: string[]; next?: string }): string {
     const parts: string[] = [];
@@ -70,77 +71,116 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
     }
   }
 
+  async function copyLetter() {
+    if (coverState.kind !== "ok") return;
+    try {
+      await navigator.clipboard.writeText(coverState.text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // clipboard unavailable
+    }
+  }
+
   return (
-    <div className="mt-3 pt-3 border-t border-white/[0.06] space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-1">
         <a
           href={`/api/cv/download/${opportunityId}`}
           target="_blank"
           rel="noopener noreferrer"
-          className={buttonVariants({ variant: "secondary", size: "sm" })}
+          title="Download tailored CV"
+          className={buttonVariants({ variant: "ghost", size: "sm", className: "p-1.5" })}
         >
-          <FileText size={11} /> Tailored CV
+          <FileText size={13} />
         </a>
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
           size="sm"
+          title="Generate cover letter"
+          className="p-1.5"
           onClick={generateCover}
           loading={coverState.kind === "running"}
-          loadingLabel="Drafting…"
         >
-          <Mail size={11} /> Generate cover letter
+          <Mail size={13} />
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          onClick={runApply}
-          loading={applyState.kind === "running"}
-          loadingLabel="Filling form…"
+        <label
+          title="Fill the application form; only submits if checked"
+          className="flex items-center gap-1 pl-1 pr-0.5"
         >
-          <Send size={11} /> Auto-apply
-        </Button>
-        <label className="text-[10px] text-zinc-500 flex items-center gap-1 cursor-pointer select-none">
           <input
             type="checkbox"
             checked={autoSubmit}
             onChange={(e) => setAutoSubmit(e.target.checked)}
-            className="accent-emerald-500"
+            className="h-3.5 w-3.5 appearance-none rounded-sm border border-zinc-600 bg-zinc-900 checked:border-emerald-500 checked:bg-emerald-500"
           />
-          submit too (advanced)
         </label>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          title={autoSubmit ? "Fill and submit application" : "Fill application form (no submit)"}
+          className="p-1.5"
+          onClick={runApply}
+          loading={applyState.kind === "running"}
+        >
+          <Send size={13} />
+        </Button>
         <a
           href={applyUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1 text-[11px] px-2.5 py-1 rounded text-zinc-500 hover:text-zinc-300 ml-auto transition-colors"
+          title="Open original listing"
+          className={buttonVariants({ variant: "ghost", size: "sm", className: "p-1.5" })}
         >
-          Open listing <ExternalLink size={10} />
+          <ExternalLink size={13} />
         </a>
       </div>
 
-      {coverState.kind === "ok" && (
-        <details className="animate-fade-up bg-black/30 border border-white/[0.06] rounded-lg p-3 text-xs">
-          <summary className="cursor-pointer text-zinc-400">Cover letter draft (click to expand)</summary>
-          <pre className="mt-2 whitespace-pre-wrap text-zinc-300">{coverState.text}</pre>
-        </details>
-      )}
       {coverState.kind === "error" && (
-        <p className="animate-fade-up flex items-center gap-1.5 text-[11px] text-red-400">
-          <AlertCircle size={12} /> Cover letter failed: {coverState.message}
+        <p className="flex items-center gap-1 text-[11px] text-red-400">
+          <AlertCircle size={11} /> Cover letter failed
         </p>
       )}
-
       {applyState.kind === "ok" && (
-        <p className="animate-fade-up flex items-center gap-1.5 text-[11px] text-emerald-400">
-          <CheckCircle2 size={12} />
-          {applyState.platform} — {applyState.status} · {applyState.fieldsCompleted} filled · {applyState.fieldsFailed} failed
+        <p className="flex items-center gap-1 text-[11px] text-emerald-400">
+          <CheckCircle2 size={11} />
+          {applyState.status} · {applyState.fieldsCompleted} filled
+          {applyState.fieldsFailed > 0 ? ` · ${applyState.fieldsFailed} failed` : ""}
         </p>
       )}
       {applyState.kind === "error" && (
-        <p className="animate-fade-up flex items-center gap-1.5 text-[11px] text-red-400">
-          <AlertCircle size={12} /> Auto-apply failed: {applyState.message}
+        <p className="flex items-center gap-1 text-[11px] text-red-400">
+          <AlertCircle size={11} /> Auto-apply failed
         </p>
+      )}
+
+      {coverState.kind === "ok" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-lg rounded-lg border border-zinc-800 bg-zinc-900 p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold text-zinc-100">Cover letter draft</h3>
+              <div className="flex items-center gap-1">
+                <Button type="button" variant="ghost" size="sm" className="p-1.5" onClick={copyLetter}>
+                  {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="p-1.5"
+                  onClick={() => setCoverState({ kind: "idle" })}
+                >
+                  <X size={13} />
+                </Button>
+              </div>
+            </div>
+            <pre className="max-h-[60vh] overflow-y-auto whitespace-pre-wrap text-sm text-zinc-300">
+              {coverState.text}
+            </pre>
+          </div>
+        </div>
       )}
     </div>
   );

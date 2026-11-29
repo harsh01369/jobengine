@@ -75,7 +75,7 @@ export default async function SettingsOverviewPage() {
           <p className="text-sm text-zinc-400 mb-3">
             Seed a default profile to get started, then edit any field.
           </p>
-          <pre className="bg-black/40 border border-white/[0.06] rounded-lg p-3 text-xs font-mono">
+          <pre className="bg-black/40 border border-zinc-800 rounded-lg p-3 text-xs font-mono">
             <code>npm run seed:profile</code>
           </pre>
         </Card>
@@ -139,7 +139,7 @@ function Snapshot({
     <Card as={Link} href={href} hover className="group block p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-400 group-hover:bg-emerald-500/15 group-hover:text-emerald-400 transition-colors">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-800 text-zinc-400 group-hover:text-emerald-400 transition-colors">
             <Icon size={14} />
           </span>
           <h3 className="font-semibold text-sm">{title}</h3>

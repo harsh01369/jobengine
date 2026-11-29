@@ -54,7 +54,7 @@ export function FormShell({
 }
 
 const inputClass =
-  "w-full px-3 py-2 bg-black/30 border border-white/[0.08] rounded-lg text-sm text-zinc-100 " +
+  "w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-md text-sm text-zinc-100 " +
   "placeholder:text-zinc-600 focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/10 " +
   "focus:outline-none transition-colors";
 
@@ -184,7 +184,7 @@ export function Checkbox({ label, name, defaultChecked, hint }: CheckboxProps) {
           defaultChecked={defaultChecked}
           className="peer sr-only"
         />
-        <span className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.1] peer-checked:bg-emerald-500/90 peer-checked:border-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500/40 transition-colors" />
+        <span className="absolute inset-0 rounded-full bg-zinc-800 border border-zinc-700 peer-checked:bg-emerald-500/90 peer-checked:border-emerald-500 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500/40 transition-colors" />
         <span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-zinc-400 peer-checked:bg-zinc-950 peer-checked:translate-x-4 transition-transform transition-colors" />
       </span>
       <span>

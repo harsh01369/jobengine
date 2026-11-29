@@ -44,7 +44,7 @@ export function Sidebar() {
       <button
         type="button"
         onClick={() => setMobileOpen(!mobileOpen)}
-        className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-lg bg-white/[0.06] backdrop-blur-xl border border-white/[0.1] text-zinc-300"
+        className="lg:hidden fixed top-3 left-3 z-50 p-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300"
         aria-label="Toggle navigation"
       >
         {mobileOpen ? <X size={18} /> : <Menu size={18} />}
@@ -58,14 +58,14 @@ export function Sidebar() {
       )}
 
       <nav
-        className={`fixed top-0 left-0 h-full w-[220px] bg-zinc-950/60 backdrop-blur-xl border-r border-white/[0.06] flex flex-col z-40 transition-transform duration-300 ${
+        className={`fixed top-0 left-0 h-full w-[220px] bg-zinc-950 border-r border-zinc-800 flex flex-col z-40 transition-transform duration-300 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        <div className="px-5 py-5 border-b border-white/[0.06]">
+        <div className="px-5 py-5 border-b border-zinc-800">
           <div className="flex items-center gap-3">
-            <div className="relative w-9 h-9 rounded-lg bg-gradient-to-b from-emerald-300 to-emerald-500 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.4),0_0_20px_-2px_rgba(16,185,129,0.65)] flex items-center justify-center">
-              <span className="text-zinc-950 font-bold">J</span>
+            <div className="relative w-7 h-7 rounded-md bg-emerald-500 flex items-center justify-center">
+              <span className="text-zinc-950 font-bold text-sm">J</span>
             </div>
             <div>
               <h1 className="text-sm font-semibold leading-none tracking-tight">JobEngine</h1>
@@ -91,16 +91,13 @@ export function Sidebar() {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      className={`relative flex items-center gap-3 pl-3 pr-3 py-1.5 rounded-md text-sm font-medium transition-colors border-l-2 ${
                         active
-                          ? "bg-emerald-500/[0.08] text-emerald-400"
-                          : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
+                          ? "border-emerald-400 bg-zinc-900 text-zinc-100"
+                          : "border-transparent text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-200"
                       }`}
                     >
-                      {active && (
-                        <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-                      )}
-                      <Icon size={16} strokeWidth={2} />
+                      <Icon size={15} strokeWidth={2} />
                       {item.label}
                     </Link>
                   );
@@ -110,7 +107,7 @@ export function Sidebar() {
           ))}
         </div>
 
-        <div className="px-4 py-4 border-t border-white/[0.06]">
+        <div className="px-4 py-4 border-t border-zinc-800">
           {process.env.NEXT_PUBLIC_REPO_URL ? (
             <Link
               href={process.env.NEXT_PUBLIC_REPO_URL}

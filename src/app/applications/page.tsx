@@ -1,6 +1,7 @@
-import { FileCheck2, Calendar, Send } from "lucide-react";
+import { FileCheck2 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { Card } from "@/components/ui/card";
+import { Table, Thead, Th, Tbody, Tr, Td } from "@/components/ui/table";
 
 export const dynamic = "force-dynamic";
 
@@ -17,40 +18,44 @@ export default async function ApplicationsPage() {
 
   return (
     <div className="p-6 lg:p-10 max-w-6xl mx-auto">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Applications</h1>
-        <p className="text-sm text-zinc-500 mt-1">{applications.length} total</p>
+      <header className="mb-5">
+        <h1 className="text-xl font-semibold tracking-tight">Applications</h1>
+        <p className="text-sm text-zinc-500 mt-0.5">{applications.length} total</p>
       </header>
 
       {applications.length === 0 ? (
         <Card className="border-dashed p-10 text-center">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/[0.05] text-zinc-600 mb-3">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800 text-zinc-500 mb-3">
             <FileCheck2 size={20} />
           </div>
           <p className="text-zinc-400">No applications recorded yet.</p>
         </Card>
       ) : (
-        <div className="space-y-2">
-          {applications.map((app) => (
-            <Card key={app.id} hover className="p-4 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
-                  <Send size={14} />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-semibold truncate">{app.opportunity.title}</p>
-                  <p className="text-sm text-zinc-400 truncate">
-                    {app.opportunity.company} · applied via {app.method}
+        <Table>
+          <Thead>
+            <Th className="w-[40%]">Role</Th>
+            <Th>Method</Th>
+            <Th>Applied</Th>
+          </Thead>
+          <Tbody>
+            {applications.map((app) => (
+              <Tr key={app.id}>
+                <Td>
+                  <p className="font-medium text-zinc-100 truncate max-w-[360px]">
+                    {app.opportunity.title}
                   </p>
-                </div>
-              </div>
-              <span className="flex items-center gap-1.5 text-xs text-zinc-500 shrink-0">
-                <Calendar size={12} />
-                {new Date(app.appliedAt).toLocaleDateString()}
-              </span>
-            </Card>
-          ))}
-        </div>
+                  <p className="text-xs text-zinc-500 truncate max-w-[360px] mt-0.5">
+                    {app.opportunity.company}
+                  </p>
+                </Td>
+                <Td className="text-zinc-400 whitespace-nowrap">{app.method}</Td>
+                <Td className="text-zinc-500 whitespace-nowrap tabular-nums">
+                  {new Date(app.appliedAt).toLocaleDateString()}
+                </Td>
+              </Tr>
+            ))}
+          </Tbody>
+        </Table>
       )}
     </div>
   );

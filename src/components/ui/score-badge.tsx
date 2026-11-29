@@ -1,21 +1,18 @@
 const TIERS = [
-  { min: 80, ring: "ring-emerald-500/40", bg: "bg-emerald-500/10", text: "text-emerald-400" },
-  { min: 50, ring: "ring-amber-500/40", bg: "bg-amber-500/10", text: "text-amber-400" },
-  { min: 0, ring: "ring-white/10", bg: "bg-white/[0.04]", text: "text-zinc-400" },
+  { min: 80, dot: "bg-emerald-400", text: "text-emerald-400" },
+  { min: 50, dot: "bg-amber-400", text: "text-amber-400" },
+  { min: 0, dot: "bg-zinc-500", text: "text-zinc-400" },
 ];
 
 export function ScoreBadge({ score, size = "md" }: { score: number; size?: "sm" | "md" }) {
   const pct = Math.round(score * 100);
   const tier = TIERS.find((t) => pct >= t.min)!;
-  const dims = size === "sm" ? "h-10 w-10" : "h-14 w-14";
-  const textSize = size === "sm" ? "text-sm" : "text-lg";
+  const textSize = size === "sm" ? "text-xs" : "text-sm";
 
   return (
-    <div
-      className={`shrink-0 flex flex-col items-center justify-center ${dims} rounded-full ring-1 ${tier.ring} ${tier.bg}`}
-    >
-      <span className={`${textSize} font-bold tabular-nums leading-none ${tier.text}`}>{pct}</span>
-      {size === "md" && <span className="text-[9px] text-zinc-500 leading-none mt-0.5">score</span>}
-    </div>
+    <span className={`inline-flex shrink-0 items-center gap-1.5 ${textSize} font-semibold tabular-nums ${tier.text}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${tier.dot}`} />
+      {pct}
+    </span>
   );
 }

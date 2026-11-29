@@ -93,12 +93,12 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
         return (
           <li key={item.n} className="flex items-center gap-2">
             <div
-              className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 state === "done"
-                  ? "bg-emerald-500/15 text-emerald-400"
+                  ? "bg-emerald-500/10 text-emerald-400"
                   : state === "active"
-                    ? "bg-white/[0.08] text-zinc-100 ring-1 ring-emerald-500/50"
-                    : "bg-white/[0.03] text-zinc-600"
+                    ? "bg-zinc-800 text-zinc-100 border border-emerald-500/40"
+                    : "bg-zinc-900 text-zinc-600"
               }`}
             >
               {state === "done" ? (
@@ -106,7 +106,7 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
               ) : (
                 <span
                   className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${
-                    state === "active" ? "bg-emerald-500 text-zinc-950" : "bg-white/[0.08] text-zinc-500"
+                    state === "active" ? "bg-emerald-500 text-zinc-950" : "bg-zinc-800 text-zinc-500"
                   }`}
                 >
                   {item.n}
@@ -116,7 +116,7 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
             </div>
             {i < items.length - 1 && (
               <div
-                className={`h-px w-8 transition-colors ${step > item.n ? "bg-emerald-500/40" : "bg-white/[0.08]"}`}
+                className={`h-px w-8 transition-colors ${step > item.n ? "bg-emerald-500/40" : "bg-zinc-800"}`}
               />
             )}
           </li>
@@ -203,7 +203,7 @@ function UploadCard({
             ? "border-emerald-500 bg-emerald-500/5"
             : file
               ? "border-emerald-500/40 bg-emerald-500/[0.03]"
-              : "border-white/[0.1] hover:border-white/20 hover:bg-white/[0.02]"
+              : "border-zinc-800 hover:border-zinc-600 hover:bg-zinc-900/60"
         }`}
       >
         <input
@@ -302,7 +302,7 @@ function UploadCard({
             readOnly
             rows={10}
             value={extractState.rawText}
-            className="w-full px-3 py-2 bg-black/30 border border-white/[0.08] rounded-lg text-xs text-zinc-400 font-mono"
+            className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-md text-xs text-zinc-400 font-mono"
           />
         </div>
       )}

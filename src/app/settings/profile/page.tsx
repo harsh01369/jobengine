@@ -66,7 +66,7 @@ export default async function ProfilePage() {
         />
       </div>
 
-      <fieldset className="border border-white/[0.08] rounded-lg p-4 space-y-4">
+      <fieldset className="border border-zinc-800 rounded-lg p-4 space-y-4">
         <legend className="text-xs font-medium text-zinc-500 px-2">Education</legend>
         <Field
           label="Degree title"

@@ -33,7 +33,7 @@ export default async function ProjectsListPage() {
 
       {projects.length === 0 ? (
         <Card className="border-dashed p-10 text-center">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/[0.05] text-zinc-600 mb-3">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800 text-zinc-500 mb-3">
             <FolderGit2 size={20} />
           </div>
           <p className="text-zinc-400">No projects yet.</p>
@@ -45,7 +45,7 @@ export default async function ProjectsListPage() {
         <div className="space-y-2">
           {projects.map((p) => (
             <Card key={p.id} as="article" hover className="p-4 flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-400">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-zinc-400">
                 <FolderGit2 size={15} />
               </span>
               <div className="min-w-0 flex-1">
