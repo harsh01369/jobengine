@@ -1,5 +1,6 @@
 # JobEngine
 
+[![CI](https://github.com/harsh01369/jobengine/actions/workflows/ci.yml/badge.svg)](https://github.com/harsh01369/jobengine/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-20%2B-brightgreen)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-black)
