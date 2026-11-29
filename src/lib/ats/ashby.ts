@@ -3,6 +3,17 @@
 //
 // URL patterns:
 //   https://jobs.ashbyhq.com/{company}/{jobId}
+//
+// Live-tested 2026-11-29 against a real Linear posting: email and resume
+// filled correctly, but firstName/lastName/phone/location did not, despite
+// the field being present on the page. The label-detection in this handler
+// (closest .ashby-application-form-field-entry/[class*='field']) likely
+// doesn't match the exact wrapper class Linear's form instance uses — Ashby
+// forms can vary in DOM structure per company. Correctly resulted in
+// status: "partial" with "Only 2 field(s) filled" rather than silently
+// reporting success, so nothing unsafe happened, but this is real,
+// confirmed-incomplete coverage worth improving (would need the actual
+// failing DOM captured live to fix with confidence rather than guessed at).
 
 import { Page } from "playwright";
 import { ATSHandler, ATSResult, ApplicationData } from "./types";

@@ -5,6 +5,19 @@
 //   https://boards.greenhouse.io/company/jobs/12345
 //   https://boards.greenhouse.io/embed/job_app?token=TOKEN
 //   https://job-boards.greenhouse.io/company/jobs/12345
+//
+// Live-tested 2026-11-29: works correctly against the direct
+// boards.greenhouse.io format (filled firstName/lastName/email/phone,
+// uploaded a resume, correctly stopped and reported "blocked" rather than
+// guessing on required EEO/demographic custom questions it has no safe
+// default for). Does NOT work against a company's own branded careers page
+// that embeds Greenhouse via an iframe (e.g. careers.airbnb.com) — the form
+// lives inside the iframe and this handler only looks in the main document.
+// Checked the real discovered dataset: roughly 70% of greenhouse-boards
+// URLs are this iframe-embedded custom-domain style, not the direct board
+// format, so this is a meaningful coverage gap, not an edge case. Following
+// iframes would need detecting one containing a Greenhouse form and
+// switching to page.frameLocator(...) for all fill operations within it.
 
 import { Page } from "playwright";
 import { ATSHandler, ATSResult, ApplicationData } from "./types";
