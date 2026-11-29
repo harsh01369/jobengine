@@ -21,11 +21,21 @@ The top-level `postcss` dependency is pinned to `^8.5.10` (patched). The bundled
 
 If you find any case where JobEngine does parse user-supplied CSS at runtime, that's a real bug — please report it.
 
+### prisma → @prisma/config → deepmerge-ts / effect (high severity, fixed)
+
+`npm audit` flagged a high-severity chain through Prisma's CLI config loader: `deepmerge-ts` (stack exhaustion merging recursive object graphs) and `effect` (ReDoS in `Schema.TemplateLiteral`). The advisory's own suggested fix is a Prisma major version bump (6.x → 7/8), too large a change to make without dedicated testing across the whole app.
+
+Verified that `@prisma/config`'s use of these two packages is CLI-tooling only (`prisma generate`, `db push`, `studio`), not something the runtime `@prisma/client` query path touches. Pinned both to their patched versions via `package.json` `overrides` (`deepmerge-ts@^8.0.2`, `effect@^3.22.1`) and confirmed `prisma generate` and `db push` both still work correctly against the pinned versions.
+
 ### canvas (optional dependency of `unpdf`) — not installed
 
 `unpdf` (used for CV PDF text extraction in Settings > CV > Import) lists `canvas` as an **optional** dependency, used only by its page-rendering API, which JobEngine never calls — only `extractText`. `canvas` pulls in `@mapbox/node-pre-gyp` → `tar`, which carries several high/critical CVEs (arbitrary file write via crafted archives).
 
 `package.json` pins `canvas` to a nonexistent version via `overrides` so npm skips it entirely on install (optional dependencies are allowed to fail without breaking the install). Confirmed after a clean install: `canvas`, `@mapbox/node-pre-gyp`, and the vulnerable `tar` chain are absent from `node_modules`, and `extractText` still works correctly without them.
+
+## Fixed issues
+
+- **ATS auto-apply navigated to untrusted URLs with no scheme check.** `Opportunity.url` comes from scraped external sources (job boards, aggregators), not a trusted input — one bad or compromised source could in principle hand it a `file://` path or an internal address. `applyToOpportunity` now rejects anything that isn't `http:` or `https:` before Playwright ever navigates there.
 
 ## Threat model
 

@@ -2,7 +2,9 @@
 
 Open-source job search OS. Aggregates 43 job and freelance boards into one feed, scores every listing against your profile, generates a tailored CV per role, drafts a cover letter, and auto-fills the application form on supported ATS platforms.
 
-Self-hosted. Single binary deployment. No login wall. No tracking.
+Self-hosted. SQLite by default, zero infrastructure to set up. No login wall. No tracking.
+
+![Dashboard](public/screenshot-dashboard.png)
 
 ## Why
 
@@ -13,55 +15,51 @@ Every job board has 5% of the listings you actually want. The other 95% is fille
 - **43 sources** (39 jobs + 4 freelance) — Remotive, RemoteOK, WeWorkRemotely, Himalayas, Wellfound, YC jobs, Greenhouse/Lever/Ashby ATS boards across ~70 companies, Hacker News Who-is-Hiring, JSearch, Adzuna, Reed, Jooble, plus 30 more
 - **Configurable scoring engine** — weights skill match (30%), title match (20%), level fit (15%), remote signal (15%), AI bonus (10%), freshness (10%), plus penalties for wrong-stack JDs and senior-only postings
 - **JD keyword extractor** — regex + dictionary covering 80+ tech terms, identifies which listed skills the user has and which they're missing
+- **A real settings UI** — edit profile, targets, skills, dealbreakers, and projects without ever opening Prisma Studio
+- **CV import** — upload an existing PDF resume, AI drafts your profile and CV data from it, review before anything is saved (falls back to copyable raw text if the AI step can't run)
 - **Tailored CV generator** — pdf-lib renders a single-page ATS-friendly PDF, reorders experience bullets and projects by JD keyword overlap so the relevant work appears first
 - **AI cover letter** — Groq Llama 3.3 70B drafts a 150-200 word letter that references 1-2 of the user's actual projects, picked by domain + tech-stack match against the JD
 - **ATS auto-apply** — Playwright handlers for Greenhouse, Lever, Ashby, plus a generic fallback. Defaults to fill-but-don't-submit so the user reviews before sending
-- **Postgres backed** — Prisma ORM, dedupe by normalised title+company hash, full pipeline status (NEW → REVIEWED → APPLIED → INTERVIEW → OFFER)
+- **SQLite by default** — zero infrastructure, optional Postgres if you want it. Prisma ORM, dedupe by normalised title+company hash across sources, a full application pipeline status (see `prisma/schema.prisma` for the exact states)
 
 ## Quickstart
 
-Requires Node 20+, npm, and Docker (or your own Postgres elsewhere).
+Requires Node 20+ and npm. No Docker, no external database — SQLite ships by default.
 
 ```bash
 git clone <YOUR_FORK_URL>
 cd jobengine
 cp .env.example .env
 
-# Start a local Postgres in Docker (port 5433 to avoid clashing with other instances)
-docker compose up -d
-
-# Get a free GROQ_API_KEY from https://console.groq.com (needed for cover letters)
+# Get a free GROQ_API_KEY from https://console.groq.com (needed for cover letters and CV import)
 # Edit .env and paste it into GROQ_API_KEY=
 
 npm install
 npx playwright install chromium    # ATS handlers need a real browser, ~200 MB one-time download
 
-npm run db:push                    # create tables
+npm run db:push                    # create the SQLite database (dev.db) and tables
 npm run seed:profile               # bootstrap a starter UserProfile + sample project + CV stub
 npm run discover                   # fetch first batch of jobs from all 43 sources (3-5 min)
 
 npm run dev                        # open http://localhost:3000
 ```
 
-Prefer hosted Postgres? Update `DATABASE_URL` in `.env` to point at Neon, Supabase, Railway, or any Postgres 14+ and skip `docker compose up`.
+Prefer Postgres? Change `provider = "sqlite"` to `provider = "postgresql"` in `prisma/schema.prisma`, point `DATABASE_URL` in `.env` at your Postgres 14+ instance (Neon, Supabase, Railway, or self-hosted), then run `npm run db:push`.
 
-Replace the seed placeholders with your real data:
-
-```bash
-npm run db:studio                  # Prisma Studio at http://localhost:5555
-```
-
-Edit the rows in `UserProfile`, `UserProject`, and `UserCVData`. The scoring engine reads UserProfile on every discover run; the CV/cover letter pipelines read UserProject + UserCVData on every apply.
+Replace the seed placeholders with your real data in **Settings** (`/settings`) — profile, targets, skills, dealbreakers, projects, and CV data all have a proper edit UI. Importing an existing resume from Settings > CV > Import is the fastest way to fill most of it in one pass. The scoring engine reads your profile on every discover run; the CV and cover letter pipelines read your projects and CV data on every apply. JobEngine also blocks auto-apply and cover-letter generation until the seed placeholders are actually replaced, so you can't accidentally send "First Last <user@example.com>" to a real company.
 
 ## How the apply flow works
 
 Once you have opportunities in your dashboard:
 
-1. Click **Tailored CV** on any opportunity card — downloads a PDF with your experience bullets reordered by JD keyword overlap
-2. Click **Generate cover letter** — Groq picks the 2 most relevant projects from your `UserProject` rows, drafts a 4-paragraph letter using the keywords surfaced from the JD
-3. Click **Auto-apply** — Playwright opens the ATS form (Greenhouse / Lever / Ashby / generic), uploads the tailored CV, pastes the cover letter, fills work-auth + sponsorship + start-date questions, then stops. You review the filled form and click Submit yourself. Tick "submit too (advanced)" if you trust the handler on this platform.
+![Opportunities](public/screenshot-opportunities.png)
 
-Default `autoSubmit: false` is intentional — first-time users should verify form fills correctly before letting it submit hands-off.
+1. Click the **CV icon** on any opportunity row — downloads a PDF with your experience bullets reordered by JD keyword overlap
+2. Click the **cover letter icon** — Groq picks the 2 most relevant projects from your profile, drafts a letter using the keywords surfaced from the JD
+3. Click the **lock icon** to arm auto-submit if you want the handler to actually submit the form once filled, instead of stopping for you to review and click submit yourself — it stays disarmed (fill-only) by default
+4. Click the **send icon** — Playwright opens the ATS form (Greenhouse / Lever / Ashby / generic), uploads the tailored CV, pastes the cover letter, fills work-auth + sponsorship + start-date questions, then either stops for your review or submits, depending on step 3
+
+Default fill-only behavior is intentional — first-time users should verify form fills correctly before letting it submit hands-off.
 
 ## Architecture
 
@@ -69,48 +67,60 @@ Default `autoSubmit: false` is intentional — first-time users should verify fo
 src/
 ├── app/
 │   ├── api/
-│   │   ├── discover/route.ts                        # POST: fetch + score + upsert
+│   │   ├── discover/route.ts                        # POST: fetch + score + upsert (delegates to lib/discovery.ts)
 │   │   ├── opportunities/route.ts                   # GET: filtered listing
 │   │   ├── cv/download/[opportunityId]/route.ts     # GET: tailored CV PDF
 │   │   ├── ai/cover-letter/[opportunityId]/route.ts # POST: Groq cover letter
 │   │   └── application/auto-apply/[opportunityId]/route.ts  # POST: full apply flow
-│   ├── opportunities/page.tsx                       # Browse + apply UI
+│   ├── opportunities/page.tsx                       # Browse + apply UI (real data table)
 │   ├── applications/page.tsx                        # Track sent applications
-│   ├── settings/page.tsx                            # View active profile config
+│   ├── settings/                                    # Edit UI: profile, targets, skills,
+│   │   │                                             # dealbreakers, projects, CV data + import
+│   │   └── _components/, cv/, projects/, ...
+│   ├── sidebar.tsx, topbar.tsx                       # App chrome
 │   └── page.tsx                                     # Dashboard
+├── components/ui/                                    # Shared primitives: Card, Button, Badge,
+│                                                       # ScoreBadge, Table, Logo
 ├── lib/
-│   ├── sources/                                     # 43 adapters: fetch -> RawOpportunity[]
-│   ├── scoring/job-scorer.ts                        # Pure scoring function (config -> score)
+│   ├── sources/                                      # 43 adapters: fetch -> RawOpportunity[]
+│   ├── discovery.ts                                  # Shared orchestration: fetch -> score -> dedupe -> upsert
+│   ├── scoring/job-scorer.ts                         # Pure scoring function (config -> score)
 │   ├── config/
-│   │   ├── default-profile.ts                       # Shipped defaults
-│   │   ├── loader.ts                                # DB row -> ScoringConfig + ApplicantProfile
+│   │   ├── default-profile.ts                        # Shipped defaults
+│   │   ├── loader.ts                                 # DB row -> ScoringConfig + ApplicantProfile
+│   │   ├── readiness.ts                               # Blocks auto-apply/cover-letters on placeholder data
 │   │   └── types.ts
 │   ├── cv/
-│   │   ├── keyword-extractor.ts                     # Regex + dictionary JD analyzer
-│   │   ├── cv-generator.ts                          # pdf-lib renderer + tailorCV()
-│   │   └── loader.ts                                # DB -> CVSourceData
+│   │   ├── keyword-extractor.ts                      # Regex + dictionary JD analyzer
+│   │   ├── cv-generator.ts                           # pdf-lib renderer + tailorCV()
+│   │   ├── loader.ts                                 # DB -> CVSourceData
+│   │   ├── extract.ts                                # PDF/text -> structured CV draft (unpdf + Groq)
+│   │   └── import-actions.ts                         # Server actions behind Settings > CV > Import
+│   ├── settings/
+│   │   ├── actions.ts                                # Server actions behind every Settings page
+│   │   └── shared.ts                                 # Shared field helpers + zod schemas
 │   ├── ai/
-│   │   ├── groq.ts                                  # Groq client wrapper
-│   │   ├── prompts.ts                               # Cover letter / bullet selection / JD keyword prompts
-│   │   └── cover-letter.ts                          # generateCoverLetter(opportunityId)
+│   │   ├── groq.ts                                   # Groq client wrapper
+│   │   ├── prompts.ts                                # Cover letter / bullet selection / JD keyword prompts
+│   │   └── cover-letter.ts                           # generateCoverLetter(opportunityId)
 │   ├── ats/
 │   │   ├── greenhouse.ts, lever.ts, ashby.ts, generic.ts
-│   │   ├── browser.ts                               # Playwright launcher
-│   │   ├── applicant-loader.ts                      # DB -> ApplicationData
-│   │   ├── index.ts                                 # Orchestrator: detect handler + resolve apply URL
-│   │   └── auto-applier.ts                          # Top-level: load + render CV + cover + apply + persist
-│   ├── db.ts                                        # Prisma singleton + retry
-│   └── dedup.ts                                     # Normalised title+company hash
+│   │   ├── browser.ts                                # Playwright launcher
+│   │   ├── applicant-loader.ts                       # DB -> ApplicationData
+│   │   ├── index.ts                                  # Orchestrator: validate URL, detect handler, resolve apply URL
+│   │   └── auto-applier.ts                           # Top-level: load + render CV + cover + apply + persist
+│   ├── db.ts                                         # Prisma singleton + retry
+│   └── dedup.ts                                      # Normalised title+company hash
 └── scripts/
-    ├── discover.ts                                  # CLI = same code path as /api/discover
-    └── seed-profile.ts                              # Idempotent default profile + sample data
+    ├── discover.ts                                   # CLI, same orchestration as /api/discover
+    └── seed-profile.ts                               # Idempotent default profile + sample data
 ```
 
 The scoring engine is a pure function. The CV renderer is a pure function. The cover letter generator is one Groq call. The ATS handlers are platform-specific form fillers behind a common interface. No global mutable state outside the Prisma client.
 
 ## Configuration reference
 
-All scoring inputs live in the `UserProfile` table. Set them via Prisma Studio.
+All scoring inputs live in the `UserProfile` table. Set them from **Settings** in the app (`/settings`) — every field below has a form. Prisma Studio (`npm run db:studio`) still works if you want to edit rows directly.
 
 | Field | Effect on scoring |
 |---|---|
@@ -130,27 +140,37 @@ All scoring inputs live in the `UserProfile` table. Set them via Prisma Studio.
 
 ## Adding a new source
 
-Implement the `SourceAdapter` interface:
+Implement the `SourceAdapter` interface. External data is never trusted to actually match its declared shape — always fall back on missing fields instead of passing `undefined` through, since a required-but-missing field (e.g. company name) will crash the discovery pipeline's dedup step for every job behind it, not just the bad one:
 
 ```ts
 // src/lib/sources/my-board.ts
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
+interface MyBoardJob {
+  id: string;
+  title?: string;
+  company?: string;
+  url: string;
+  description?: string;
+  location?: string;
+  posted_at?: string;
+}
+
 export const myBoard: SourceAdapter = {
   name: "my-board",
   async fetch(): Promise<RawOpportunity[]> {
     const res = await fetch("https://api.example.com/jobs");
-    const data = await res.json();
-    return data.map((job: any) => ({
+    const data = (await res.json()) as MyBoardJob[];
+    return data.map((job) => ({
       source: "my-board",
       externalId: job.id,
-      title: job.title,
-      company: job.company,
+      title: job.title || "Untitled role",
+      company: job.company || "Unknown",
       url: job.url,
-      description: job.description,
+      description: job.description ?? "",
       location: job.location,
-      techStack: extractTechStack(job.description),
-      postedAt: new Date(job.posted_at),
+      techStack: extractTechStack(job.description ?? ""),
+      postedAt: job.posted_at ? new Date(job.posted_at) : undefined,
       type: "JOB",
     }));
   },
@@ -169,13 +189,15 @@ Register in `src/lib/sources/index.ts` under `jobSources` or `freelanceSources`.
 - [x] Tailored CV PDF download per opportunity
 - [x] AI cover letter generator (Groq Llama 3.3 70B)
 - [x] ATS auto-apply (Greenhouse / Lever / Ashby / generic) with safety default of fill-but-don't-submit
+- [x] Settings edit UI for profile, targets, skills, dealbreakers, and projects
+- [x] CV upload + PDF text extraction, with AI drafting and a manual-fallback review screen
 
 **v0.2 (next)**
 
-- [ ] Settings edit UI (read-only viewer in v0.1, edit via Prisma Studio for now)
+- [ ] Onboarding wizard reusing the Settings forms
 - [ ] Live scoring preview (change a skill weight, watch top jobs re-rank)
-- [ ] CV upload + PDF parser (auto-populate UserCVData from existing CV)
 - [ ] LLM-driven JD keyword extraction (current path is regex + dictionary only)
+- [ ] GitHub CI (typecheck + build + lint on every PR), Dependabot, CodeQL
 
 **v0.3**
 
