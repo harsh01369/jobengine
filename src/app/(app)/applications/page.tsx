@@ -31,27 +31,44 @@ export default async function ApplicationsPage() {
           <p className="text-zinc-400">No applications recorded yet.</p>
         </Card>
       ) : (
-        <Table>
-          <Thead>
-            <Th className="w-[60%]">Role</Th>
-            <Th className="w-[20%]">Method</Th>
-            <Th className="w-[20%]">Applied</Th>
-          </Thead>
-          <Tbody>
+        <>
+          <div className="flex flex-col gap-3 md:hidden">
             {applications.map((app) => (
-              <Tr key={app.id}>
-                <Td className="overflow-hidden">
-                  <p className="font-medium text-zinc-100 truncate">{app.opportunity.title}</p>
-                  <p className="text-xs text-zinc-500 truncate mt-0.5">{app.opportunity.company}</p>
-                </Td>
-                <Td className="text-zinc-400 truncate">{app.method}</Td>
-                <Td className="text-zinc-500 truncate tabular-nums">
-                  {new Date(app.appliedAt).toLocaleDateString()}
-                </Td>
-              </Tr>
+              <Card key={app.id} className="min-w-0 overflow-hidden p-4">
+                <p className="font-medium text-zinc-100 truncate">{app.opportunity.title}</p>
+                <p className="text-xs text-zinc-500 truncate mt-0.5">{app.opportunity.company}</p>
+                <div className="mt-3 flex items-center justify-between text-xs text-zinc-500 border-t border-zinc-800 pt-3">
+                  <span>{app.method}</span>
+                  <span className="tabular-nums">{new Date(app.appliedAt).toLocaleDateString()}</span>
+                </div>
+              </Card>
             ))}
-          </Tbody>
-        </Table>
+          </div>
+
+          <div className="hidden md:block">
+            <Table>
+              <Thead>
+                <Th className="w-[60%]">Role</Th>
+                <Th className="w-[20%]">Method</Th>
+                <Th className="w-[20%]">Applied</Th>
+              </Thead>
+              <Tbody>
+                {applications.map((app) => (
+                  <Tr key={app.id}>
+                    <Td className="overflow-hidden">
+                      <p className="font-medium text-zinc-100 truncate">{app.opportunity.title}</p>
+                      <p className="text-xs text-zinc-500 truncate mt-0.5">{app.opportunity.company}</p>
+                    </Td>
+                    <Td className="text-zinc-400 truncate">{app.method}</Td>
+                    <Td className="text-zinc-500 truncate tabular-nums">
+                      {new Date(app.appliedAt).toLocaleDateString()}
+                    </Td>
+                  </Tr>
+                ))}
+              </Tbody>
+            </Table>
+          </div>
+        </>
       )}
     </div>
   );

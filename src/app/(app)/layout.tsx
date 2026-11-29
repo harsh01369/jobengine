@@ -14,9 +14,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         userName={profile ? `${profile.firstName} ${profile.lastName}` : undefined}
         userEmail={profile?.email}
       />
-      <div className="flex min-h-screen flex-1 flex-col lg:ml-[220px]">
+      {/* min-w-0 on both flex items below: without it, a flex item's
+          default min-width is its content's min-content size, so any
+          descendant with long nowrap/truncate text (a long job title,
+          a messy location string) silently stretches this whole column
+          wider than the viewport instead of letting truncate clip it. */}
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-[220px]">
         <Topbar repoUrl={repoUrl} />
-        <main className="flex-1">{children}</main>
+        <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>
   );
