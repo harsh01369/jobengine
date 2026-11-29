@@ -1,10 +1,10 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Lever ATS Aggregator — Fetches jobs from popular startup Lever boards
+// Lever ATS Aggregator: Fetches jobs from popular startup Lever boards
 // Each company has a public API at api.lever.co/v0/postings/{slug}
 //
 // KNOWN BROKEN as of 2026-11-29: every company slug below returns 404
-// ("Document not found") from api.lever.co, not just a few — tested the
+// ("Document not found") from api.lever.co, not just a few; tested the
 // full list plus more than a dozen other known Lever customers not in it.
 // Web search found no public deprecation notice and other sources report
 // the endpoint working for other boards, so this may be specific to this

@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Landing.jobs — European tech jobs
+// Landing.jobs: European tech jobs
 // Scrapes job listings from https://landing.jobs/jobs?remote=true&match=developer
 // Focus on European remote tech roles
 

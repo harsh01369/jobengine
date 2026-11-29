@@ -84,7 +84,7 @@ export default async function SettingsOverviewPage() {
           <Snapshot title="Profile" href="/settings/profile" icon={User}>
             <Row label="Name" value={`${profile.firstName} ${profile.lastName}`} />
             <Row label="Email" value={profile.email} />
-            <Row label="Location" value={profile.location ?? "—"} />
+            <Row label="Location" value={profile.location ?? "-"} />
           </Snapshot>
 
           <Snapshot title="Targets" href="/settings/targets" icon={Target}>

@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// The Muse Extended — Fetches pages 5-14 from The Muse public API
+// The Muse Extended: Fetches pages 5-14 from The Muse public API
 // to supplement the main the-muse adapter which fetches pages 0-4.
 // https://www.themuse.com/api/public/jobs?page=N&descending=true
 

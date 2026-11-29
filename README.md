@@ -7,7 +7,7 @@
 
 An open-source job search OS you run on your own machine. It pulls listings from 43 job and freelance sources into one feed, scores every listing against a profile you define, generates a tailored CV per role, drafts a cover letter, and can fill in the application form on supported ATS platforms.
 
-Self-hosted. SQLite by default — no external database to provision, no Docker required. No login wall, no account, no telemetry.
+Self-hosted. SQLite by default: no external database to provision, no Docker required. No login wall, no account, no telemetry.
 
 ![Dashboard](public/screenshot-dashboard.png)
 
@@ -34,15 +34,15 @@ Any single job board shows a small slice of what's actually out there, and most 
 
 ## What it does
 
-- **43 sources in one feed** — 39 job boards plus 4 freelance/lead boards: Remotive, RemoteOK, WeWorkRemotely, Himalayas, Wellfound, YC Jobs, Hacker News Who's Hiring, JSearch, Adzuna, Reed, Jooble, Greenhouse and Ashby boards across roughly 70 companies, and 30 more. One adapter (Lever) currently returns 0 results — see [Known limitations](#known-limitations).
-- **Configurable scoring engine** — a pure function that weighs skill match, title match, seniority fit, remote signal, an AI/LLM-experience bonus, and freshness, with penalties for wrong-stack listings and senior-only postings. See the [full table](#scoring-configuration-reference).
-- **JD keyword extraction** — a regex + dictionary pass over every job description that surfaces which of your skills it mentions and which ones it's missing.
-- **A real settings UI** — profile, target titles/regions, skills, dealbreakers, and portfolio projects are all editable from in-app forms. Nothing requires opening Prisma Studio.
-- **CV import** — upload an existing PDF resume and an LLM drafts your profile and CV data from it. You review and edit before anything is saved. If the AI step can't run (no API key, or the call fails), it falls back to showing you the raw extracted text to copy from instead of silently doing nothing.
-- **Tailored CV generation** — a PDF renderer (pdf-lib) builds a single-page, ATS-safe CV per opportunity, reordering your experience bullets and projects so the ones matching that job's keywords appear first.
-- **AI cover letters** — an LLM call drafts a short letter that references one or two of your actual projects, chosen by matching project domain and tech stack against the job description.
-- **ATS auto-apply** — Playwright-driven handlers for Greenhouse, Lever, Ashby, and a generic fallback for unrecognized forms. Defaults to fill-but-don't-submit: the form gets filled and a human reviews it before anything is sent. Live-tested against real postings; what works and what doesn't is documented in the handler files themselves, not glossed over.
-- **SQLite by default, Postgres if you want it** — Prisma ORM, real cross-source deduplication by normalized title+company hash, and a full application-status pipeline (`prisma/schema.prisma` has the exact states).
+- **43 sources in one feed**: 39 job boards plus 4 freelance/lead boards: Remotive, RemoteOK, WeWorkRemotely, Himalayas, Wellfound, YC Jobs, Hacker News Who's Hiring, JSearch, Adzuna, Reed, Jooble, Greenhouse and Ashby boards across roughly 70 companies, and 30 more. One adapter (Lever) currently returns 0 results, see [Known limitations](#known-limitations).
+- **Configurable scoring engine**: a pure function that weighs skill match, title match, seniority fit, remote signal, an AI/LLM-experience bonus, and freshness, with penalties for wrong-stack listings and senior-only postings. See the [full table](#scoring-configuration-reference).
+- **JD keyword extraction**: a regex + dictionary pass over every job description that surfaces which of your skills it mentions and which ones it's missing.
+- **A real settings UI**: profile, target titles/regions, skills, dealbreakers, and portfolio projects are all editable from in-app forms. Nothing requires opening Prisma Studio.
+- **CV import**: upload an existing PDF resume and an LLM drafts your profile and CV data from it. You review and edit before anything is saved. If the AI step can't run (no API key, or the call fails), it falls back to showing you the raw extracted text to copy from instead of silently doing nothing.
+- **Tailored CV generation**: a PDF renderer (pdf-lib) builds a single-page, ATS-safe CV per opportunity, reordering your experience bullets and projects so the ones matching that job's keywords appear first.
+- **AI cover letters**: an LLM call drafts a short letter that references one or two of your actual projects, chosen by matching project domain and tech stack against the job description.
+- **ATS auto-apply**: Playwright-driven handlers for Greenhouse, Lever, Ashby, and a generic fallback for unrecognized forms. Defaults to fill-but-don't-submit: the form gets filled and a human reviews it before anything is sent. Live-tested against real postings; what works and what doesn't is documented in the handler files themselves, not glossed over.
+- **SQLite by default, Postgres if you want it**: Prisma ORM, real cross-source deduplication by normalized title+company hash, and a full application-status pipeline (`prisma/schema.prisma` has the exact states).
 
 ## How data moves through the system
 
@@ -142,7 +142,7 @@ The scoring engine is a pure function. The CV renderer is a pure function. The c
 
 ## Getting started
 
-Requires **Node 20+** and npm. No Docker, no external database — SQLite ships by default.
+Requires **Node 20+** and npm. No Docker, no external database. SQLite ships by default.
 
 ```bash
 git clone https://github.com/harsh01369/jobengine.git
@@ -150,7 +150,7 @@ cd jobengine
 cp .env.example .env
 ```
 
-Open `.env` and set `GROQ_API_KEY`. It's free to get at [console.groq.com](https://console.groq.com) and is only required for the two AI features (cover letters and CV import drafting) — everything else works without it.
+Open `.env` and set `GROQ_API_KEY`. It's free to get at [console.groq.com](https://console.groq.com) and is only required for the two AI features (cover letters and CV import drafting). Everything else works without it.
 
 ```bash
 npm install
@@ -167,9 +167,9 @@ Prefer Postgres? Change `provider = "sqlite"` to `provider = "postgresql"` in `p
 
 ## First run: the onboarding wizard
 
-`npm run seed:profile` bootstraps your database with placeholder data — "First Last," a sample project, a CV stub — so the app has something to render immediately. It's not meant to be used as-is.
+`npm run seed:profile` bootstraps your database with placeholder data ("First Last," a sample project, a CV stub) so the app has something to render immediately. It's not meant to be used as-is.
 
-Open `http://localhost:3000/onboarding` and the five-step wizard (profile, skills, targets, a project, your CV) walks you through replacing it with your own data. You can also edit any of it later from **Settings** (`/settings`) — every field has a proper form there, and importing an existing resume from **Settings → CV → Import** is the fastest way to fill most of it in one pass.
+Open `http://localhost:3000/onboarding` and the five-step wizard (profile, skills, targets, a project, your CV) walks you through replacing it with your own data. You can also edit any of it later from **Settings** (`/settings`): every field has a proper form there, and importing an existing resume from **Settings → CV → Import** is the fastest way to fill most of it in one pass.
 
 JobEngine checks for placeholder data (`src/lib/config/readiness.ts`) and blocks auto-apply and cover-letter generation until it's gone, specifically so you can't accidentally send "First Last <user@example.com>" to a real company.
 
@@ -212,7 +212,7 @@ Fill-only is the default on purpose. Verify the form actually filled in correctl
 
 ## Scoring configuration reference
 
-All scoring inputs live on the `UserProfile` table. Set them from **Settings** in the app (`/settings`) — every field below has a form. Prisma Studio (`npm run db:studio`) still works if you want to edit rows directly.
+All scoring inputs live on the `UserProfile` table. Set them from **Settings** in the app (`/settings`): every field below has a form. Prisma Studio (`npm run db:studio`) still works if you want to edit rows directly.
 
 | Field | Effect on scoring |
 |---|---|
@@ -240,7 +240,7 @@ npm run lint         # next lint
 npm run build        # production build
 ```
 
-All three run in CI on every push and PR (`.github/workflows/ci.yml`). CodeQL runs separately for security scanning, and Dependabot opens weekly PRs for dependency updates — both are already configured, not aspirational.
+All three run in CI on every push and PR (`.github/workflows/ci.yml`). CodeQL runs separately for security scanning, and Dependabot opens weekly PRs for dependency updates. Both are already configured, not aspirational.
 
 ### Adding a new source
 
@@ -295,7 +295,7 @@ export interface ATSHandler {
 }
 ```
 
-`detect()` gets a shot at every URL in the order handlers are registered in `src/lib/ats/index.ts` (`HANDLERS` array) — put a narrow, specific check there (a domain match, a DOM fingerprint) so you don't accidentally claim a form another handler should own. Look at `src/lib/ats/greenhouse.ts` for a complete, working example: it detects via domain, fills standard fields by label text, uploads the CV file, and returns a `blocked` status (not a guess) on custom questions it doesn't recognize rather than submitting wrong answers.
+`detect()` gets a shot at every URL in the order handlers are registered in `src/lib/ats/index.ts` (`HANDLERS` array), put a narrow, specific check there (a domain match, a DOM fingerprint) so you don't accidentally claim a form another handler should own. Look at `src/lib/ats/greenhouse.ts` for a complete, working example: it detects via domain, fills standard fields by label text, uploads the CV file, and returns a `blocked` status (not a guess) on custom questions it doesn't recognize rather than submitting wrong answers.
 
 Register the new handler in the `HANDLERS` array in `src/lib/ats/index.ts`. If it doesn't match, the pipeline falls through to the next handler, and ultimately to `generic.ts`.
 
@@ -308,7 +308,7 @@ npm run db:generate   # regenerate the Prisma client types
 npm run db:push        # apply the schema to your local dev.db
 ```
 
-`npm run db:push` is fine for local development (it's what `dev.db` uses). A real migration history (`prisma migrate`) is a reasonable thing to add if you're running this in production for real — see [Known limitations](#known-limitations).
+`npm run db:push` is fine for local development (it's what `dev.db` uses). A real migration history (`prisma migrate`) is a reasonable thing to add if you're running this in production for real. See [Known limitations](#known-limitations).
 
 ### Manually re-running discovery
 
@@ -348,17 +348,17 @@ Prints a summary: how many listings were inserted, how many were skipped (below 
 
 ## Known limitations
 
-These are documented in the code where they live, not just here — this list exists so you don't have to go find them first.
+These are documented in the code where they live, not just here. This list exists so you don't have to go find them first.
 
 - **Lever source returns 0 results.** Every known Lever customer account and Lever's own documented example account currently 404 from `api.lever.co`. Confirmed by direct testing; no public deprecation notice found. See `src/lib/sources/lever-boards.ts`.
 - **Greenhouse handler doesn't follow iframe-embedded forms.** It works correctly against direct `boards.greenhouse.io` URLs, but a large share of discovered Greenhouse postings embed the form in an iframe on the company's own careers subdomain, which the handler doesn't currently follow. See `src/lib/ats/greenhouse.ts`.
 - **Ashby handler misses some fields on non-standard markup.** Verified against a real posting: email and resume upload fill correctly, but name/phone/location fields didn't despite being present, likely a label-detection mismatch with that company's specific form structure. See `src/lib/ats/ashby.ts`.
-- **No authentication on API routes.** This is built for self-hosted, single-user use. If you expose your instance beyond localhost, put it behind a reverse proxy with its own auth — see [SECURITY.md](SECURITY.md).
+- **No authentication on API routes.** This is built for self-hosted, single-user use. If you expose your instance beyond localhost, put it behind a reverse proxy with its own auth. See [SECURITY.md](SECURITY.md).
 - **`db push`, not migrations.** Fine for local/single-user use; a production deployment serving real users long-term should move to `prisma migrate` for a real schema history.
 
 ## Security & threat model
 
-See [SECURITY.md](SECURITY.md) for the full writeup. Short version: JobEngine is built for self-hosted, single-user deployments. There's no auth layer on the API routes in v0.1 — if you deploy this somewhere reachable beyond your own machine, put it behind a reverse proxy that handles authentication.
+See [SECURITY.md](SECURITY.md) for the full writeup. Short version: JobEngine is built for self-hosted, single-user deployments. There's no auth layer on the API routes in v0.1. If you deploy this somewhere reachable beyond your own machine, put it behind a reverse proxy that handles authentication.
 
 ## Contributing
 
@@ -366,4 +366,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, coding conventions, and how PR
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// EuropeRemotely — Remote jobs for European timezones
+// EuropeRemotely: Remote jobs for European timezones
 // Scrapes job listings from europeremotely.com
 
 function urlToId(url: string): string {

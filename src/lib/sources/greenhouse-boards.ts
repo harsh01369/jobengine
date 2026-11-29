@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Greenhouse ATS Aggregator — Fetches jobs from popular startup Greenhouse boards
+// Greenhouse ATS Aggregator: Fetches jobs from popular startup Greenhouse boards
 // Each company has a public board at boards-api.greenhouse.io
 
 interface GreenhouseJob {

@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// JSearch via RapidAPI — Aggregates LinkedIn, Indeed, Glassdoor, ZipRecruiter
+// JSearch via RapidAPI: Aggregates LinkedIn, Indeed, Glassdoor, ZipRecruiter
 // Free tier: 200 requests/month
 // Requires JSEARCH_RAPIDAPI_KEY env var
 

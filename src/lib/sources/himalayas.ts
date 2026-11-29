@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Himalayas — Free API, global remote jobs
+// Himalayas: Free API, global remote jobs
 // https://himalayas.app/jobs/api
 
 interface HimalayasJob {

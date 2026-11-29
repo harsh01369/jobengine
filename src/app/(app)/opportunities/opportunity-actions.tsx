@@ -40,7 +40,7 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
     if (body.error) parts.push(body.error);
     if (body.reasons?.length) parts.push(...body.reasons);
     if (body.next) parts.push(body.next);
-    return parts.join(" — ");
+    return parts.join(". ");
   }
 
   async function generateCover() {
@@ -121,7 +121,7 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
           type="button"
           variant="ghost"
           size="sm"
-          title={autoSubmit ? "Will submit for real — click to disarm" : "Fill only, won't submit — click to arm"}
+          title={autoSubmit ? "Will submit for real. Click to disarm." : "Fill only, won't submit. Click to arm."}
           className={`p-1.5 ${autoSubmit ? "text-amber-400 hover:text-amber-300" : ""}`}
           onClick={() => setAutoSubmit((v) => !v)}
         >

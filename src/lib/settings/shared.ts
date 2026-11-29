@@ -1,7 +1,7 @@
 // Shared helpers and schemas used by both src/lib/settings/actions.ts and
 // src/lib/cv/import-actions.ts. Lives outside those "use server" files
 // because Next.js only allows a "use server" file to export async
-// functions — a plain helper or a zod schema exported from one breaks the
+// functions; a plain helper or a zod schema exported from one breaks the
 // build.
 
 import { z } from "zod";
@@ -64,7 +64,7 @@ export const educationItemSchema = z.object({
 export const skillSectionsSchema = z.record(z.string(), z.string());
 
 // Identity subset touched by CV import (Settings > Profile owns the rest:
-// degree, university, work auth, etc. — import never overwrites those).
+// degree, university, work auth, etc.; import never overwrites those).
 export const cvImportIdentitySchema = z.object({
   firstName: z.string().min(1, "First name is required").max(80),
   lastName: z.string().min(1, "Last name is required").max(80),

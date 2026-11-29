@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Reddit r/forhire — Free JSON API, filter [Hiring] posts
+// Reddit r/forhire: Free JSON API, filter [Hiring] posts
 // High quality freelance/contract opportunities
 
 interface RedditPost {
@@ -36,7 +36,7 @@ export const redditForhire: SourceAdapter = {
       for (const child of data.data.children) {
         const post = child.data;
 
-        // Only [Hiring] posts — skip [For Hire] and [Offer]
+        // Only [Hiring] posts, skip [For Hire] and [Offer]
         if (!post.link_flair_text || !post.link_flair_text.toLowerCase().includes("hiring")) continue;
         if (!post.title || !post.selftext) continue;
         if (/^\[for\s*hire\]/i.test(post.title)) continue;

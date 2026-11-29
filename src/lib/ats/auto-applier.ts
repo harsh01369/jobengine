@@ -122,7 +122,7 @@ export async function autoApplyToOpportunity(
     };
     return outcome;
   } finally {
-    // 7. Cleanup — only remove temp CV after the function returns or throws.
+    // 7. Cleanup: only remove temp CV after the function returns or throws.
     // We delete on the next tick so the file is still present while the ATS
     // handler is reading it.
     setTimeout(() => {

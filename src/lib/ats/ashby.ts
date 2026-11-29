@@ -8,7 +8,7 @@
 // filled correctly, but firstName/lastName/phone/location did not, despite
 // the field being present on the page. The label-detection in this handler
 // (closest .ashby-application-form-field-entry/[class*='field']) likely
-// doesn't match the exact wrapper class Linear's form instance uses — Ashby
+// doesn't match the exact wrapper class Linear's form instance uses; Ashby
 // forms can vary in DOM structure per company. Correctly resulted in
 // status: "partial" with "Only 2 field(s) filled" rather than silently
 // reporting success, so nothing unsafe happened, but this is real,
@@ -35,7 +35,7 @@ export const ashby: ATSHandler = {
       customQuestionsAnswered: [],
     };
 
-    // Ashby pages are React SPAs — need to wait for the "Apply" button to appear
+    // Ashby pages are React SPAs, need to wait for the "Apply" button to appear
     // then click it to reveal the application form
     try {
       // First, look for an "Apply" button on the job description page

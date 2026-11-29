@@ -1,4 +1,4 @@
-// CLI entry for batch discovery — run via `npm run discover`.
+// CLI entry for batch discovery, run via `npm run discover`.
 
 import "dotenv/config";
 import type { OpportunityChannel } from "@/lib/sources";

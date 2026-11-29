@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Indie Hackers — Jobs from bootstrapped/indie companies
+// Indie Hackers: Jobs from bootstrapped/indie companies
 // Scrapes job listings from https://www.indiehackers.com/jobs
 // Typically remote-first roles at small, profitable companies
 
@@ -62,7 +62,7 @@ export const indieHackers: SourceAdapter = {
       }
 
       // Try embedded JSON data (React/Next.js apps often embed state)
-      // Only walk structured data — avoid JSON.stringify + regex on large state trees
+      // Only walk structured data, avoid JSON.stringify + regex on large state trees
       if (results.length === 0) {
         const statePatterns = [
           /window\.__INITIAL_STATE__\s*=\s*({[\s\S]*?})\s*;?\s*<\/script>/,

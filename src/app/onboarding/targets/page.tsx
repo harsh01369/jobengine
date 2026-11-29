@@ -42,7 +42,7 @@ export default async function OnboardingTargetsPage() {
           defaultChecked={profile?.willingToRelocate}
         />
       </div>
-      {/* saveTargets sets these unconditionally too — preserve what's already there */}
+      {/* saveTargets sets these unconditionally too, preserve what's already there */}
       <input type="hidden" name="targetRegions" value={parseList(profile?.targetRegions).join("\n")} />
       <input type="hidden" name="excludedRegions" value={parseList(profile?.excludedRegions).join("\n")} />
       <input type="hidden" name="salaryByCurrency" value={profile?.salaryByCurrency ?? ""} />

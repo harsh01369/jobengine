@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Hacker News "Freelancer? Seeking Freelancer?" — Monthly thread
+// Hacker News "Freelancer? Seeking Freelancer?" (monthly thread)
 // Uses the Algolia HN Search API (free, no auth)
 // Same pattern as hn-hiring.ts but for the freelance thread
 

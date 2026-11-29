@@ -1,7 +1,7 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// FindWork.dev — Free developer-focused job API
-// https://findwork.dev/api/jobs/ — requires API token (free tier available)
+// FindWork.dev: Free developer-focused job API
+// https://findwork.dev/api/jobs/ (requires API token, free tier available)
 
 interface FindWorkJob {
   id: number;

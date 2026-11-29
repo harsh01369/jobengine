@@ -1,4 +1,4 @@
-// Job scoring engine — pure function, takes user config as input.
+// Job scoring engine: pure function, takes user config as input.
 // No hardcoded profile data. Same algorithm as the original OIE engine
 // but parameterised so every JobEngine deployment scores against its
 // own user's preferences.
@@ -332,7 +332,7 @@ export function scoreJob(
     }
   }
 
-  // Domain-specific skills the user might not know — these create gaps when prominent
+  // Domain-specific skills the user might not know, these create gaps when prominent
   const domainSpecificSkills: [string, string][] = [
     ["arcgis", "GIS/ArcGIS"], ["esri", "GIS/Esri"],
     ["kubernetes", "Kubernetes"], ["k8s", "Kubernetes"],

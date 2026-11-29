@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Jobspresso — Curated remote engineering jobs
+// Jobspresso: Curated remote engineering jobs
 // Scrapes job listings from jobspresso.co
 
 function urlToId(url: string): string {

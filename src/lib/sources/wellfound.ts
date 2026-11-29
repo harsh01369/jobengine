@@ -3,7 +3,7 @@ import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 // Wellfound (formerly AngelList Talent)
 // Primary: GraphQL API (reverse-engineered, operation: JobSearchResultsX)
 // Fallback: HTML scraping of role listing pages with __NEXT_DATA__ extraction
-// Protected by DataDome + Cloudflare — may return 403 without valid session cookies
+// Protected by DataDome + Cloudflare, may return 403 without valid session cookies
 
 // Realistic Chrome 131 on Windows 11 headers
 const BROWSER_HEADERS: Record<string, string> = {
@@ -137,7 +137,7 @@ async function fetchViaGraphQL(): Promise<RawOpportunity[]> {
 
       if (res.status === 403) {
         console.error(
-          `  wellfound: GraphQL 403 for "${roleTitle}" — blocked by bot protection`
+          `  wellfound: GraphQL 403 for "${roleTitle}", blocked by bot protection`
         );
         continue;
       }
@@ -276,7 +276,7 @@ async function fetchViaHTML(): Promise<RawOpportunity[]> {
 
       if (res.status === 403) {
         console.error(
-          `  wellfound: HTML 403 for /role/r/${slug} — blocked by bot protection`
+          `  wellfound: HTML 403 for /role/r/${slug}, blocked by bot protection`
         );
         continue;
       }
@@ -398,7 +398,7 @@ function extractFromNextData(html: string, _slug: string): RawOpportunity[] {
       if (jobs.length > 0) break;
     }
   } catch {
-    // JSON parse failed or structure changed — fail silently
+    // JSON parse failed or structure changed, fail silently
   }
 
   return jobs;
@@ -501,7 +501,7 @@ function extractFromApolloState(
       });
     }
   } catch {
-    // Apollo state extraction failed — fail silently
+    // Apollo state extraction failed, fail silently
   }
 
   return jobs;

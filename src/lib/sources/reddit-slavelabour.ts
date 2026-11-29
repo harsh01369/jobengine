@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Reddit r/slavelabour — Free JSON API, filter [Task] posts
+// Reddit r/slavelabour: Free JSON API, filter [Task] posts
 // Lower-budget tasks but high volume. Skip tasks under $50.
 
 interface RedditPost {

@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Remote OK — JSON API, no auth, global remote jobs
+// Remote OK: JSON API, no auth, global remote jobs
 // https://remoteok.com/api
 
 interface RemoteOKJob {

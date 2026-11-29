@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Himalayas Extended — Fetches pages 1-5 (offset 50-250) from Himalayas API
+// Himalayas Extended: Fetches pages 1-5 (offset 50-250) from Himalayas API
 // to supplement the main himalayas adapter which only fetches page 0.
 // https://himalayas.app/jobs/api
 

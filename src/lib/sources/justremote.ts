@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// JustRemote — HTML scraper (RSS feeds were removed)
+// JustRemote: HTML scraper (RSS feeds were removed)
 // Extracts job data from window.__PRELOADED_STATE__ JSON embedded in HTML
 // https://justremote.co/remote-developer-jobs
 

@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// The Muse — Free public API, no auth required
+// The Muse: Free public API, no auth required
 // Unfiltered endpoint: https://www.themuse.com/api/public/jobs?page=0&descending=true
 // Category/level filters return 0 results as of 2026-03, so we fetch unfiltered and filter in code.
 

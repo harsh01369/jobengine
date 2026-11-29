@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter } from "./types";
 
-// DevITJobs — Free public API for developer/IT jobs
+// DevITJobs: Free public API for developer/IT jobs
 // Replaces Remote.co (dead, connection timeouts)
 // https://devitjobs.com/api/jobslight
 

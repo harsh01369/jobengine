@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Arc.dev — Remote developer jobs marketplace
+// Arc.dev: Remote developer jobs marketplace
 // Scrapes job listings from arc.dev/remote-jobs
 
 function urlToId(url: string): string {

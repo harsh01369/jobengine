@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// CrunchBoard — TechCrunch job board for tech/startup roles
+// CrunchBoard: TechCrunch job board for tech/startup roles
 // Scrapes job listings from crunchboard.com
 
 function urlToId(url: string): string {

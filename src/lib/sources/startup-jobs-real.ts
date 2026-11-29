@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Startup.jobs — Remote developer jobs from startups
+// Startup.jobs: Remote developer jobs from startups
 // Scrapes job listings from https://startup.jobs/remote-jobs?q=developer
 
 export const startupJobsReal: SourceAdapter = {

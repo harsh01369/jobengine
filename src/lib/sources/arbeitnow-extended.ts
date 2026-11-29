@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Arbeitnow Extended — Fetches pages 2-5 from Arbeitnow API
+// Arbeitnow Extended: Fetches pages 2-5 from Arbeitnow API
 // to supplement the main arbeitnow adapter which fetches pages 1-3.
 // https://www.arbeitnow.com/api/job-board-api?page=N
 

@@ -1,4 +1,4 @@
-// Generic ATS Handler — Fallback for unknown platforms
+// Generic ATS Handler: Fallback for unknown platforms
 // Uses heuristic label matching to fill any web form.
 // Returns "partial" if 3+ fields filled, "failed" if fewer.
 
@@ -29,7 +29,7 @@ export const generic: ATSHandler = {
   name: "Generic",
 
   async detect(_url: string, _page: Page): Promise<boolean> {
-    // Generic is always the last resort — always matches
+    // Generic is always the last resort, always matches
     return true;
   },
 
@@ -178,7 +178,7 @@ export const generic: ATSHandler = {
         }
       }
     } catch {
-      // Label-based matching failed — try fallback strategies
+      // Label-based matching failed, try fallback strategies
     }
 
     // ── FALLBACK: PLACEHOLDER / NAME ATTRIBUTE MATCHING ──
@@ -326,7 +326,7 @@ export const generic: ATSHandler = {
       result.status = "partial";
     } else {
       result.status = "failed";
-      result.error = `Only ${result.fieldsCompleted.length} field(s) filled — insufficient for submission`;
+      result.error = `Only ${result.fieldsCompleted.length} field(s) filled, insufficient for submission`;
     }
 
     return result;

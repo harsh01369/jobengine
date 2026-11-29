@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// DailyRemote — Remote software development jobs
+// DailyRemote: Remote software development jobs
 // Scrapes job listings from dailyremote.com
 
 function urlToId(url: string): string {
@@ -74,7 +74,7 @@ export const dailyRemote: SourceAdapter = {
         }
 
         // Fallback: parse job cards from HTML
-        // Look for job card patterns — anchor tags linking to job detail pages
+        // Look for job card patterns: anchor tags linking to job detail pages
         const jobLinkRegex =
           /<a[^>]+href="((?:https?:\/\/dailyremote\.com)?\/remote-job\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
         let match;

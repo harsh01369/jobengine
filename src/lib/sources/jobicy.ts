@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Jobicy — Free API, remote jobs with good international coverage
+// Jobicy: Free API, remote jobs with good international coverage
 // https://jobicy.com/api/v2/remote-jobs
 
 interface JobicyJob {

@@ -47,7 +47,7 @@ import { hnFreelance } from "./hn-freelance";
 import { freelancerCom } from "./freelancer-com";
 import { redditSlavelabour } from "./reddit-slavelabour";
 
-// 39 JOB SOURCES — fetched on the JOB discovery cycle
+// 39 JOB SOURCES: fetched on the JOB discovery cycle
 export const jobSources: SourceAdapter[] = [
   // FREE (no auth needed)
   remotive,
@@ -79,7 +79,7 @@ export const jobSources: SourceAdapter[] = [
   europeRemotely,
   aiJobs,
   crunchBoard,
-  // OPTIONAL (each requires a free API key — see .env.example)
+  // OPTIONAL (each requires a free API key, see .env.example)
   jsearch,
   adzuna,
   reed,
@@ -94,7 +94,7 @@ export const jobSources: SourceAdapter[] = [
   remoteRocketship,
 ];
 
-// 4 FREELANCE SOURCES — fetched on the FREELANCE discovery cycle
+// 4 FREELANCE SOURCES: fetched on the FREELANCE discovery cycle
 export const freelanceSources: SourceAdapter[] = [
   redditForhire,
   hnFreelance,

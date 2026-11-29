@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Y Combinator / Work at a Startup — HN Firebase API
+// Y Combinator / Work at a Startup: HN Firebase API
 // Fetches top job stories from Hacker News (official YC job posts)
 
 interface HNJobItem {

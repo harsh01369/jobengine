@@ -45,7 +45,7 @@ export interface EducationEntry {
 // ============================================================
 
 // Returns a new CVSourceData with experience bullets reordered by relevance
-// to the JD analysis. Pure function — does not mutate input.
+// to the JD analysis. Pure function: does not mutate input.
 export function tailorCV(cv: CVSourceData, analysis: JDAnalysis | null): CVSourceData {
   if (!analysis) return cv;
 
@@ -244,7 +244,7 @@ export async function renderCVToPDF(cv: CVSourceData): Promise<Uint8Array> {
   if (cv.projects.length > 0) {
     drawSectionHeading(ctx, "Projects");
     for (const proj of cv.projects) {
-      drawText(ctx, `${proj.name}  —  ${proj.tech}`, { bold: true });
+      drawText(ctx, `${proj.name} - ${proj.tech}`, { bold: true });
       moveDown(ctx);
       for (const bullet of proj.bullets) {
         drawWrappedText(ctx, `• ${bullet}`, { indent: 8 });

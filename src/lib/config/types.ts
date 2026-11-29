@@ -1,4 +1,4 @@
-// Scoring configuration — replaces the hardcoded profile that lived in
+// Scoring configuration: replaces the hardcoded profile that lived in
 // the original engine. Every field is user-editable through the dashboard
 // and persisted in the UserProfile table (see prisma/schema.prisma).
 

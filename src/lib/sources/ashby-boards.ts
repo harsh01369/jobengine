@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Ashby ATS Aggregator — Fetches jobs from popular startup Ashby boards
+// Ashby ATS Aggregator: Fetches jobs from popular startup Ashby boards
 // Each company has a public posting API at api.ashbyhq.com/posting-api/job-board/{slug}
 
 interface AshbyJob {

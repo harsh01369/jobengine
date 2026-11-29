@@ -43,7 +43,7 @@ export function buildCoverLetterPrompt({
   const projectSnippets = projects
     .map(
       (p, i) =>
-        `${i + 1}. ${p.name} — ${p.tagline}\n   Technologies: ${p.technologies.join(", ")}\n   Highlights:\n${p.highlights.map((h) => `   • ${h}`).join("\n")}`,
+        `${i + 1}. ${p.name}: ${p.tagline}\n   Technologies: ${p.technologies.join(", ")}\n   Highlights:\n${p.highlights.map((h) => `   • ${h}`).join("\n")}`,
     )
     .join("\n\n");
 
@@ -57,7 +57,7 @@ CRITICAL RULES:
 5. 150 to 200 words total. Four short paragraphs maximum.
 6. Open with a specific observation about the company or product. Not a generic compliment.
 7. Close with a low-friction next step ("Happy to walk through any of these in detail").
-8. Do NOT include subject lines, sign-offs, or signature blocks — only the letter body.`;
+8. Do NOT include subject lines, sign-offs, or signature blocks. Only the letter body.`;
 
   const user = `Write a cover letter for this application.
 

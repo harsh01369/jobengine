@@ -22,4 +22,4 @@ labels: new-source
 
 **Are you planning to open a PR for this yourself?**
 
-Yes / No — see [Adding a new source](../../README.md#adding-a-new-source) in the README if so.
+Yes / No. See [Adding a new source](../../README.md#adding-a-new-source) in the README if so.

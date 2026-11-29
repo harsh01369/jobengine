@@ -1,4 +1,4 @@
-// JD keyword extractor — regex + dictionary first, falls back to LLM if requested.
+// JD keyword extractor: regex + dictionary first, falls back to LLM if requested.
 //
 // The regex-based path is free, deterministic, and fast. The LLM path is
 // optional and recommended for ambiguous JDs (e.g. "we use ML" without

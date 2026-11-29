@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// We Work Remotely — RSS feeds, highest quality remote job board
+// We Work Remotely: RSS feeds, highest quality remote job board
 // Categories: programming, devops, design, etc.
 
 export const weworkremotely: SourceAdapter = {

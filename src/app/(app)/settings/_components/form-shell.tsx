@@ -142,7 +142,7 @@ interface ListInputProps {
   rows?: number;
 }
 
-// One item per line, or comma-separated — the action helpers split on both.
+// One item per line, or comma-separated. The action helpers split on both.
 export function ListInput({ label, name, hint, defaultValue, rows = 4 }: ListInputProps) {
   const count = (defaultValue ?? []).length;
   return (
@@ -172,7 +172,7 @@ interface CheckboxProps {
   hint?: string;
 }
 
-// Styled as a toggle switch rather than a native checkbox — the input stays
+// Styled as a toggle switch rather than a native checkbox; the input stays
 // native (keyboard/form semantics intact), only visually replaced via peer.
 export function Checkbox({ label, name, defaultChecked, hint }: CheckboxProps) {
   return (

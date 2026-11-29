@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Built In — Remote tech jobs
+// Built In: Remote tech jobs
 // Scrapes job listings from https://builtin.com/jobs/remote
 
 export const builtIn: SourceAdapter = {

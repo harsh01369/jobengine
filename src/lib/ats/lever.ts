@@ -8,7 +8,7 @@
 import { Page } from "playwright";
 import { ATSHandler, ATSResult, ApplicationData } from "./types";
 
-// Same knowledge base as Greenhouse — shared patterns for custom questions
+// Same knowledge base as Greenhouse, shared patterns for custom questions
 const COMMON_ANSWERS: Record<string, string> = {
   "legally authorized to work": "Yes",
   "authorized to work": "Yes",
@@ -89,7 +89,7 @@ export const lever: ATSHandler = {
     // URL-based detection
     if (/lever\.co/i.test(url)) return true;
 
-    // DOM-based detection — look for Lever-specific elements
+    // DOM-based detection: look for Lever-specific elements
     try {
       const hasLever = await page.evaluate(() => {
         return (
@@ -175,7 +175,7 @@ export const lever: ATSHandler = {
     // Phone
     await safeFill(page, 'input[name="phone"]', data.phone, "phone", result);
 
-    // Current company — leave empty or use "Not currently employed"
+    // Current company: leave empty or use "Not currently employed"
     try {
       const orgInput = await page.$('input[name="org"]');
       if (orgInput) {
@@ -183,7 +183,7 @@ export const lever: ATSHandler = {
         result.fieldsCompleted.push("org");
       }
     } catch {
-      // Optional field — ignore
+      // Optional field, ignore
     }
 
     // ── URL FIELDS ──
@@ -457,11 +457,11 @@ export const lever: ATSHandler = {
             result.fieldsFailed.push(`custom:${questionText}`);
           }
         } catch {
-          // Individual question failure — continue
+          // Individual question failure, continue
         }
       }
     } catch {
-      // Custom questions section failed — non-fatal
+      // Custom questions section failed, non-fatal
     }
 
     // ── DETERMINE STATUS ──

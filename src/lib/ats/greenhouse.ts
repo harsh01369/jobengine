@@ -11,7 +11,7 @@
 // uploaded a resume, correctly stopped and reported "blocked" rather than
 // guessing on required EEO/demographic custom questions it has no safe
 // default for). Does NOT work against a company's own branded careers page
-// that embeds Greenhouse via an iframe (e.g. careers.airbnb.com) — the form
+// that embeds Greenhouse via an iframe (e.g. careers.airbnb.com); the form
 // lives inside the iframe and this handler only looks in the main document.
 // Checked the real discovered dataset: roughly 70% of greenhouse-boards
 // URLs are this iframe-embedded custom-domain style, not the direct board
@@ -79,17 +79,17 @@ function findAnswer(
 ): string | null {
   const lower = labelText.toLowerCase().trim();
 
-  // Salary expectation — use from data if available
+  // Salary expectation: use from data if available
   if (/salary|compensation|pay expectation|desired pay|expected pay/i.test(lower)) {
     return data.salaryExpectation || "";
   }
 
-  // Years of experience — extract tech name, answer generically
+  // Years of experience: extract tech name, answer generically
   if (/years? of experience|how many years/i.test(lower)) {
     return "3";
   }
 
-  // Gender / ethnicity / veteran / disability — these are voluntary EEO fields, decline
+  // Gender / ethnicity / veteran / disability: these are voluntary EEO fields, decline
   if (/gender|ethnicity|race|veteran|disability|demographic|pronoun/i.test(lower)) {
     return null; // Don't answer EEO questions automatically
   }
@@ -134,7 +134,7 @@ async function trySelectOption(
       return true;
     }
 
-    // For yes/no — match "yes" or "no" options
+    // For yes/no: match "yes" or "no" options
     if (desired === "yes" || desired === "no") {
       const match = options.find((o) => o.text === desired);
       if (match) {
@@ -150,7 +150,7 @@ async function trySelectOption(
 }
 
 /**
- * Try multiple selectors for a field — Greenhouse uses different ID patterns
+ * Try multiple selectors for a field, Greenhouse uses different ID patterns
  * across classic, modern, and embedded form versions.
  */
 async function fillFieldMultiSelector(
@@ -216,10 +216,10 @@ export const greenhouse: ATSHandler = {
   name: "Greenhouse",
 
   async detect(url: string, page: Page): Promise<boolean> {
-    // URL-based detection — must be a Greenhouse domain
+    // URL-based detection: must be a Greenhouse domain
     if (/greenhouse\.io/i.test(url)) return true;
 
-    // DOM-based detection (embedded Greenhouse forms) — be precise
+    // DOM-based detection (embedded Greenhouse forms): be precise
     try {
       const hasGreenhouse = await page.evaluate(() => {
         // Look for Greenhouse-specific elements, not just the word "greenhouse"
@@ -251,7 +251,7 @@ export const greenhouse: ATSHandler = {
       customQuestionsAnswered: [],
     };
 
-    // Greenhouse job pages show the description first — need to click "Apply" to reveal form
+    // Greenhouse job pages show the description first, need to click "Apply" to reveal form
     // Try clicking apply button if we're on a job description page
     let formPage: Page = page;
     try {
@@ -279,7 +279,7 @@ export const greenhouse: ATSHandler = {
         }
       }
     } catch {
-      // Apply button click failed — continue and try to find form anyway
+      // Apply button click failed, continue and try to find form anyway
     }
 
     // Check for Greenhouse iframe embed
@@ -329,7 +329,7 @@ export const greenhouse: ATSHandler = {
       'input[name*="phone"]', 'input[autocomplete="tel"]',
     ], data.phone, "phone", result);
 
-    // Location — Greenhouse uses an autocomplete input
+    // Location: Greenhouse uses an autocomplete input
     try {
       const locationInput = await formPage.$(
         "#job_application_location, #location, input[name*='location'], input[autocomplete='address-level2']"
@@ -348,7 +348,7 @@ export const greenhouse: ATSHandler = {
             await locationInput.press("Enter");
           }
         } catch {
-          // Location typed but autocomplete not triggered — acceptable
+          // Location typed but autocomplete not triggered, acceptable
         }
         result.fieldsCompleted.push("location");
       } else {
@@ -459,7 +459,7 @@ export const greenhouse: ATSHandler = {
             await formPage.fill(selector, data.coverLetter);
             result.fieldsCompleted.push("coverLetter");
           } else if (coverLetterByLabel.type === "file" && data.cvPdfPath) {
-            // Cover letter as file upload — skip if we don't have a separate cover letter file
+            // Cover letter as file upload, skip if we don't have a separate cover letter file
             result.fieldsFailed.push("coverLetter (file upload required)");
           }
         } else {
@@ -544,7 +544,7 @@ export const greenhouse: ATSHandler = {
         }
       }
     } catch {
-      // URL fields are optional — don't block on failure
+      // URL fields are optional, don't block on failure
     }
 
     // ── CUSTOM QUESTIONS ──
@@ -605,7 +605,7 @@ export const greenhouse: ATSHandler = {
               hasRequiredUnanswered = true;
             }
 
-            // Unknown question — don't answer, track as failed
+            // Unknown question, don't answer, track as failed
             result.fieldsFailed.push(`custom:${questionText}`);
             continue;
           }
@@ -655,7 +655,7 @@ export const greenhouse: ATSHandler = {
               }
             }
           } else if (checkboxEls.length > 0 && answer.toLowerCase() === "yes") {
-            // Checkbox — check if it's a single agreement checkbox
+            // Checkbox: check if it's a single agreement checkbox
             if (checkboxEls.length === 1) {
               const isChecked = await checkboxEls[0].isChecked();
               if (!isChecked) await checkboxEls[0].click();
@@ -679,11 +679,11 @@ export const greenhouse: ATSHandler = {
             result.fieldsFailed.push(`custom:${questionText}`);
           }
         } catch {
-          // Individual question failure — continue to next
+          // Individual question failure, continue to next
         }
       }
     } catch {
-      // Custom questions section failed entirely — non-fatal
+      // Custom questions section failed entirely, non-fatal
     }
 
     // ── DETERMINE STATUS ──
@@ -699,7 +699,7 @@ export const greenhouse: ATSHandler = {
       result.fieldsCompleted.includes("email") &&
       (result.fieldsCompleted.includes("resume") || result.fieldsCompleted.includes("resume (unverified)"))
     ) {
-      // Core fields filled — good enough for submission
+      // Core fields filled, good enough for submission
       result.status = "partial"; // Will become "submitted" after actual submit
     } else {
       result.status = "partial";

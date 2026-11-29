@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// RemoteOK Tags — Fetches RemoteOK API with specific tech tag queries
+// RemoteOK Tags: Fetches RemoteOK API with specific tech tag queries
 // to supplement the main remoteok adapter which fetches the unfiltered feed.
 // https://remoteok.com/api?tag=<tag>
 

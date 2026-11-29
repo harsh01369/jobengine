@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Working Nomads — Free JSON API, no auth, curated remote jobs
+// Working Nomads: Free JSON API, no auth, curated remote jobs
 // https://www.workingnomads.com/api/exposed_jobs/
 
 interface WorkingNomadsJob {

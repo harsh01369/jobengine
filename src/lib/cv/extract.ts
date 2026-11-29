@@ -1,6 +1,6 @@
 // Turns raw CV text (pasted, or pulled from an uploaded PDF) into the
 // structured shape Settings > Profile and Settings > CV expect. The LLM
-// only extracts what's actually in the text — it's told explicitly never
+// only extracts what's actually in the text; it's told explicitly never
 // to invent an employer, a date, or a skill that isn't there.
 
 import { chat } from "@/lib/ai/groq";

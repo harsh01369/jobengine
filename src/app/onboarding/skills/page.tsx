@@ -20,7 +20,7 @@ export default async function OnboardingSkillsPage() {
   return (
     <WizardForm
       title="What are you good at?"
-      description="Drives the scoring engine — core skills weigh the most when ranking jobs."
+      description="Drives the scoring engine. Core skills weigh the most when ranking jobs."
       action={saveAndContinue}
       backHref="/onboarding/profile"
     >
@@ -36,7 +36,7 @@ export default async function OnboardingSkillsPage() {
         defaultValue={parseList(profile?.strongSkills)}
         hint="Solid but secondary skills."
       />
-      {/* saveSkills sets all five skill fields unconditionally — carry the
+      {/* saveSkills sets all five skill fields unconditionally; carry the
           ones this simplified step doesn't ask about forward unchanged so
           revisiting onboarding later can't silently wipe them. */}
       <input type="hidden" name="aiSkills" value={parseList(profile?.aiSkills).join("\n")} />

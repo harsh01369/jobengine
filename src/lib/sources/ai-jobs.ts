@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// AI Jobs — AI/ML specific job listings
+// AI Jobs: AI/ML specific job listings
 // Scrapes job listings from aijobs.net
 
 function urlToStableId(url: string): string {

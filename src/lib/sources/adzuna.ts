@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Adzuna — Aggregator with free API (5000 calls/month)
+// Adzuna: Aggregator with free API (5000 calls/month)
 // Covers: UK, US, Canada, Australia, Germany, France, Netherlands, India, etc.
 // Requires ADZUNA_APP_ID and ADZUNA_APP_KEY
 

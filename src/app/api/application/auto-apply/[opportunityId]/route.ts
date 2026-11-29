@@ -4,7 +4,7 @@
 //
 // Default behaviour fills the form but does NOT submit. The user reviews the
 // browser window, clicks submit themselves. To enable hands-off submission,
-// pass { "autoSubmit": true } in the request body — but only after you've
+// pass { "autoSubmit": true } in the request body, but only after you've
 // verified the form filling works correctly on your target ATSs.
 
 import { NextResponse } from "next/server";
@@ -39,7 +39,7 @@ export async function POST(
     );
   }
 
-  // Block auto-apply when the profile is still seed defaults — the user
+  // Block auto-apply when the profile is still seed defaults; the user
   // would otherwise submit "First Last <user@example.com>" to a real company.
   const readiness = await checkProfileReadiness();
   if (!readiness.ready) {

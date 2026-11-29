@@ -16,7 +16,7 @@ export default function OnboardingProjectPage() {
   return (
     <WizardForm
       title="Tell us about one thing you've built"
-      description="Cover letters and tailored CVs reference your real projects — one is enough to start, add more anytime in Settings."
+      description="Cover letters and tailored CVs reference your real projects. One is enough to start, add more anytime in Settings."
       action={saveAndContinue}
       backHref="/onboarding/targets"
     >

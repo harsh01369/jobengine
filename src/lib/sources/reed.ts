@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Reed.co.uk — UK's largest job board, free API
+// Reed.co.uk: UK's largest job board, free API
 // https://www.reed.co.uk/developers/jobseeker
 // Requires REED_API_KEY (Basic auth)
 

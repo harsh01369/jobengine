@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Hacker News "Who's Hiring" — Monthly thread, high quality jobs
+// Hacker News "Who's Hiring" (monthly thread, high quality jobs)
 // Uses the Algolia HN Search API (free, no auth)
 // Searches for the CURRENT MONTH's thread specifically to avoid stale results.
 
@@ -102,7 +102,7 @@ function parseHNComment(html: string, id: string, createdAt: string): RawOpportu
   let location = "";
 
   if (parts.length >= 2) {
-    // First part is company name — clean it
+    // First part is company name, clean it
     const rawCompany = parts[0].trim();
     // Reject if it looks like a description, not a company name (too long or starts with common words)
     if (rawCompany.length > 0 && rawCompany.length < 80) {
@@ -120,7 +120,7 @@ function parseHNComment(html: string, id: string, createdAt: string): RawOpportu
     const metaParts = parts.slice(2).filter(p => p.length < 100);
     location = metaParts.join(" | ").slice(0, 200);
   } else {
-    // No pipe format — try to extract company from the beginning of text
+    // No pipe format, try to extract company from the beginning of text
     // Some posts start with "CompanyName (https://...)" or "CompanyName - Role"
     const dashMatch = text.match(/^([A-Z][A-Za-z0-9\s&.]+?)\s*[-–—]\s*(.{5,80})/);
     if (dashMatch) {

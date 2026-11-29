@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Hubstaff Talent — Full-time remote developer jobs
+// Hubstaff Talent: Full-time remote developer jobs
 // Scrapes job listings from https://talent.hubstaff.com/search/jobs
 // type=2 means full-time remote positions
 

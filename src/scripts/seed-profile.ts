@@ -1,6 +1,6 @@
 // Seeds the database with a starter UserProfile + one example UserProject
 // + one starter UserCVData row so the CV download and cover letter
-// endpoints have something to render on first run. Idempotent — running
+// endpoints have something to render on first run. Idempotent: running
 // twice does nothing the second time.
 
 import "dotenv/config";
@@ -60,7 +60,7 @@ async function main() {
               "Replace this with a paragraph describing what you built, who it was for, and what problem it solved. The cover letter generator uses this to ground its references.",
             technologies: serializeList(["React", "TypeScript", "Node.js", "PostgreSQL"]),
             metrics: serializeJson([
-              { label: "Users", value: "N/A — replace with real metric" },
+              { label: "Users", value: "N/A (replace with real metric)" },
               { label: "Uptime", value: "N/A" },
             ]),
             domains: serializeList(["full-stack", "production"]),
@@ -85,7 +85,7 @@ async function main() {
               dates: "YYYY-MM - Present",
               location: "City, Country",
               bullets: [
-                "Replace with your real responsibilities — include technologies and outcomes",
+                "Replace with your real responsibilities (include technologies and outcomes)",
                 "Each bullet should be one sentence and contain at least one quantifiable metric",
                 "Lead with the verb: 'Shipped X' beats 'I was responsible for X'",
               ],

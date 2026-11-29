@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Remotive — Free API, no auth, global remote jobs
+// Remotive: Free API, no auth, global remote jobs
 // https://remotive.com/api/remote-jobs
 
 interface RemotiveJob {

@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Freelancer.com — Active projects API
+// Freelancer.com: Active projects API
 // Requires FREELANCER_API_TOKEN for authenticated access
 // Falls back to public endpoint if no token
 

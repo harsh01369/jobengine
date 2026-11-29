@@ -1,7 +1,7 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Jooble — Free API key, massive aggregator (68+ countries)
-// https://jooble.org/api/about — POST with API key in URL path
+// Jooble: Free API key, massive aggregator (68+ countries)
+// https://jooble.org/api/about (POST with API key in URL path)
 // Free tier: 500 requests/day
 
 interface JoobleJob {

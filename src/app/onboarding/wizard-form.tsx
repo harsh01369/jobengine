@@ -16,7 +16,7 @@ interface WizardFormProps {
 }
 
 // Same shape as Settings' FormShell, but ends in "Continue" rather than
-// "Save", and a failed action shows inline without leaving the page — a
+// "Save", and a failed action shows inline without leaving the page; a
 // successful one is expected to redirect (the action itself calls
 // redirect() on success, same pattern as settings/projects/new).
 export function WizardForm({

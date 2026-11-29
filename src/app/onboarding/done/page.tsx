@@ -40,8 +40,8 @@ export default function OnboardingDonePage() {
       </span>
       <h1 className="mt-4 text-2xl font-bold tracking-tight">You&apos;re set up</h1>
       <p className="mx-auto mt-2 max-w-md text-sm text-zinc-500">
-        Fetch your first batch of jobs now, or head straight to the dashboard and run it later
-        — it takes 20-30 seconds across all 43 sources.
+        Fetch your first batch of jobs now, or head straight to the dashboard and run it later.
+        It takes 20-30 seconds across all 43 sources.
       </p>
 
       <div className="mt-6 flex flex-col items-center gap-3">

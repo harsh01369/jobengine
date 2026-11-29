@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// HiringCafe — Defensive adapter that tries API first, then HTML scraping
+// HiringCafe: Defensive adapter that tries API first, then HTML scraping
 // API structure is not fully documented, so this is extra resilient
 
 function stripHtml(html: string): string {

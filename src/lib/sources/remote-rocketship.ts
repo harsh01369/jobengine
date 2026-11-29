@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Remote Rocketship — Remote software developer jobs
+// Remote Rocketship: Remote software developer jobs
 // Scrapes job listings from https://www.remoterocketship.com/jobs/software-developer
 // Aggregates remote tech roles with salary data
 

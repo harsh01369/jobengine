@@ -4,7 +4,7 @@
 // to parse/serialize when reading and writing.
 //
 // To run on Postgres instead, change `provider` below to "postgresql" and
-// convert the JSON-string columns back to `String[]` — the schema is
+// convert the JSON-string columns back to `String[]`; the schema is
 // otherwise identical.
 
 generator client {
@@ -177,7 +177,7 @@ model UserProfile {
   // Languages (JSON: [{ language, level }])
   languages       String?  // JSON
 
-  // Scoring config — JSON-encoded string[] each
+  // Scoring config: JSON-encoded string[] each
   targetTitles    String   @default("[]")
   targetRegions   String   @default("[]")
   excludedRegions String   @default("[]")

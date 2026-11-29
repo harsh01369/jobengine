@@ -62,8 +62,8 @@ export default async function OpportunitiesPage() {
                 <Td className="text-zinc-500 truncate" title={opp.source}>
                   {opp.source}
                 </Td>
-                <Td className="text-zinc-400 truncate" title={opp.salary ?? "—"}>
-                  {opp.salary ?? "—"}
+                <Td className="text-zinc-400 truncate" title={opp.salary ?? "-"}>
+                  {opp.salary ?? "-"}
                 </Td>
                 <Td className="text-right">
                   <span className="inline-flex justify-end">

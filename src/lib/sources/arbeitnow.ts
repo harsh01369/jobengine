@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// Arbeitnow — Free API, strong European remote job coverage
+// Arbeitnow: Free API, strong European remote job coverage
 // https://www.arbeitnow.com/api/job-board-api
 
 interface ArbeitnowJob {

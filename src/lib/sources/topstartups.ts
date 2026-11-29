@@ -1,6 +1,6 @@
 import { RawOpportunity, SourceAdapter, extractTechStack } from "./types";
 
-// TopStartups.io — Scrape remote engineering jobs
+// TopStartups.io: Scrape remote engineering jobs
 // HTML parsing is fragile; returns [] gracefully on failure
 
 function urlToId(url: string): string {
