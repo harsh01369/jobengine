@@ -1,7 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Mail, Send, ExternalLink, CheckCircle2, AlertCircle, X, Copy, Check } from "lucide-react";
+import {
+  FileText,
+  Mail,
+  Send,
+  ExternalLink,
+  CheckCircle2,
+  AlertCircle,
+  X,
+  Copy,
+  Check,
+  Lock,
+  LockOpen,
+} from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 interface Props {
@@ -105,17 +117,16 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
         >
           <Mail size={13} />
         </Button>
-        <label
-          title="Fill the application form; only submits if checked"
-          className="flex items-center gap-1 pl-1 pr-0.5"
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          title={autoSubmit ? "Will submit for real — click to disarm" : "Fill only, won't submit — click to arm"}
+          className={`p-1.5 ${autoSubmit ? "text-amber-400 hover:text-amber-300" : ""}`}
+          onClick={() => setAutoSubmit((v) => !v)}
         >
-          <input
-            type="checkbox"
-            checked={autoSubmit}
-            onChange={(e) => setAutoSubmit(e.target.checked)}
-            className="h-3.5 w-3.5 appearance-none rounded-sm border border-zinc-600 bg-zinc-900 checked:border-emerald-500 checked:bg-emerald-500"
-          />
-        </label>
+          {autoSubmit ? <LockOpen size={13} /> : <Lock size={13} />}
+        </Button>
         <Button
           type="button"
           variant="ghost"
