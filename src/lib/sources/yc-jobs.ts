@@ -77,7 +77,7 @@ export const ycJobs: SourceAdapter = {
 
           if (!item || !item.title) continue;
 
-          const { company, cleanTitle } = parseCompanyFromTitle(item.title);
+          const { company, cleanTitle } = parseCompanyFromTitle(stripHtml(item.title));
           const description = item.text ? stripHtml(item.text) : "";
           const url =
             item.url || `https://news.ycombinator.com/item?id=${item.id}`;

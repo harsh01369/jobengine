@@ -33,23 +33,19 @@ export default async function ApplicationsPage() {
       ) : (
         <Table>
           <Thead>
-            <Th className="w-[40%]">Role</Th>
-            <Th>Method</Th>
-            <Th>Applied</Th>
+            <Th className="w-[60%]">Role</Th>
+            <Th className="w-[20%]">Method</Th>
+            <Th className="w-[20%]">Applied</Th>
           </Thead>
           <Tbody>
             {applications.map((app) => (
               <Tr key={app.id}>
-                <Td>
-                  <p className="font-medium text-zinc-100 truncate max-w-[360px]">
-                    {app.opportunity.title}
-                  </p>
-                  <p className="text-xs text-zinc-500 truncate max-w-[360px] mt-0.5">
-                    {app.opportunity.company}
-                  </p>
+                <Td className="overflow-hidden">
+                  <p className="font-medium text-zinc-100 truncate">{app.opportunity.title}</p>
+                  <p className="text-xs text-zinc-500 truncate mt-0.5">{app.opportunity.company}</p>
                 </Td>
-                <Td className="text-zinc-400 whitespace-nowrap">{app.method}</Td>
-                <Td className="text-zinc-500 whitespace-nowrap tabular-nums">
+                <Td className="text-zinc-400 truncate">{app.method}</Td>
+                <Td className="text-zinc-500 truncate tabular-nums">
                   {new Date(app.appliedAt).toLocaleDateString()}
                 </Td>
               </Tr>

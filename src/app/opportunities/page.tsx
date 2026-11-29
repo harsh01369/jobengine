@@ -42,23 +42,29 @@ export default async function OpportunitiesPage() {
       ) : (
         <Table>
           <Thead>
-            <Th className="w-[34%]">Role</Th>
-            <Th>Location</Th>
-            <Th>Source</Th>
-            <Th>Salary</Th>
-            <Th className="text-right">Score</Th>
+            <Th className="w-[32%]">Role</Th>
+            <Th className="w-[16%]">Location</Th>
+            <Th className="w-[13%]">Source</Th>
+            <Th className="w-[13%]">Salary</Th>
+            <Th className="w-[10%] text-right">Score</Th>
             <Th className="w-[160px]">Actions</Th>
           </Thead>
           <Tbody>
             {opportunities.map((opp) => (
               <Tr key={opp.id}>
-                <Td>
-                  <p className="font-medium text-zinc-100 truncate max-w-[320px]">{opp.title}</p>
-                  <p className="text-xs text-zinc-500 truncate max-w-[320px] mt-0.5">{opp.company}</p>
+                <Td className="overflow-hidden">
+                  <p className="font-medium text-zinc-100 truncate">{opp.title}</p>
+                  <p className="text-xs text-zinc-500 truncate mt-0.5">{opp.company}</p>
                 </Td>
-                <Td className="text-zinc-400 whitespace-nowrap">{opp.location ?? "Remote"}</Td>
-                <Td className="text-zinc-500 whitespace-nowrap">{opp.source}</Td>
-                <Td className="text-zinc-400 whitespace-nowrap">{opp.salary ?? "—"}</Td>
+                <Td className="text-zinc-400 truncate" title={opp.location ?? "Remote"}>
+                  {opp.location ?? "Remote"}
+                </Td>
+                <Td className="text-zinc-500 truncate" title={opp.source}>
+                  {opp.source}
+                </Td>
+                <Td className="text-zinc-400 truncate" title={opp.salary ?? "—"}>
+                  {opp.salary ?? "—"}
+                </Td>
                 <Td className="text-right">
                   <span className="inline-flex justify-end">
                     <ScoreBadge score={opp.score} />

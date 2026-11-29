@@ -3,7 +3,7 @@ import type { ReactNode, ThHTMLAttributes, TdHTMLAttributes } from "react";
 export function Table({ children }: { children: ReactNode }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-zinc-800">
-      <table className="w-full border-collapse text-sm">{children}</table>
+      <table className="w-full table-fixed border-collapse text-sm">{children}</table>
     </div>
   );
 }

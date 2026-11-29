@@ -27,7 +27,7 @@ export const weworkremotely: SourceAdapter = {
         // Simple XML parsing for RSS items
         const items = xml.split("<item>").slice(1);
         for (const item of items) {
-          const title = extractXmlTag(item, "title");
+          const title = decodeEntities(extractXmlTag(item, "title"));
           const link = extractXmlTag(item, "link");
           const pubDate = extractXmlTag(item, "pubDate");
           const description = extractXmlTag(item, "description");
@@ -61,16 +61,21 @@ function extractXmlTag(xml: string, tag: string): string {
   return match ? (match[1] || match[2] || "").trim() : "";
 }
 
-function stripHtml(html: string): string {
-  // First decode HTML entities (RSS descriptions are double-escaped: &lt;img&gt; not <img>)
-  let text = html
+// RSS fields are double-escaped: &lt;img&gt; not <img>, and plain text can
+// contain &amp; for a literal "&" even outside any markup (e.g. in a title).
+function decodeEntities(text: string): string {
+  return text
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#x27;/g, "'")
     .replace(/&#39;/g, "'");
-  // Now strip actual HTML tags (including imgix URLs with ixlib=rails-*)
+}
+
+function stripHtml(html: string): string {
+  let text = decodeEntities(html);
+  // Strip actual HTML tags (including imgix URLs with ixlib=rails-*)
   text = text.replace(/<[^>]*>/g, " ");
   return text.replace(/\s+/g, " ").trim();
 }
