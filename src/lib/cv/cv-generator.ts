@@ -81,6 +81,7 @@ export function tailorCV(cv: CVSourceData, analysis: JDAnalysis | null): CVSourc
 const PAGE_MARGIN = 50;
 const LINE_HEIGHT = 14;
 const SECTION_GAP = 10;
+const ITEM_GAP = 5;
 const BODY_FONT_SIZE = 10;
 const HEADING_FONT_SIZE = 11;
 const NAME_FONT_SIZE = 18;
@@ -109,6 +110,14 @@ function drawText(ctx: RenderContext, text: string, opts: { bold?: boolean; size
 
 function moveDown(ctx: RenderContext, lines = 1): void {
   ctx.cursorY -= LINE_HEIGHT * lines;
+}
+
+function addSectionGap(ctx: RenderContext): void {
+  ctx.cursorY -= SECTION_GAP;
+}
+
+function addItemGap(ctx: RenderContext): void {
+  ctx.cursorY -= ITEM_GAP;
 }
 
 function drawWrappedText(ctx: RenderContext, text: string, opts: { bold?: boolean; size?: number; indent?: number } = {}): void {
@@ -178,13 +187,13 @@ export async function renderCVToPDF(cv: CVSourceData): Promise<Uint8Array> {
     drawText(ctx, cv.identity.linksLine, { size: BODY_FONT_SIZE - 1 });
     moveDown(ctx);
   }
-  moveDown(ctx, 0.4);
+  addSectionGap(ctx);
 
   // --- SUMMARY ---
   if (cv.summary) {
     drawSectionHeading(ctx, "Summary");
     drawWrappedText(ctx, cv.summary);
-    moveDown(ctx, 0.4);
+    addSectionGap(ctx);
   }
 
   // --- SKILLS ---
@@ -203,7 +212,7 @@ export async function renderCVToPDF(cv: CVSourceData): Promise<Uint8Array> {
       });
       moveDown(ctx);
     }
-    moveDown(ctx, 0.4);
+    addSectionGap(ctx);
   }
 
   // --- EXPERIENCE ---
@@ -226,9 +235,9 @@ export async function renderCVToPDF(cv: CVSourceData): Promise<Uint8Array> {
       for (const bullet of exp.bullets) {
         drawWrappedText(ctx, `• ${bullet}`, { indent: 8 });
       }
-      moveDown(ctx, 0.3);
+      addItemGap(ctx);
     }
-    moveDown(ctx, 0.2);
+    addSectionGap(ctx);
   }
 
   // --- PROJECTS ---
@@ -240,9 +249,9 @@ export async function renderCVToPDF(cv: CVSourceData): Promise<Uint8Array> {
       for (const bullet of proj.bullets) {
         drawWrappedText(ctx, `• ${bullet}`, { indent: 8 });
       }
-      moveDown(ctx, 0.2);
+      addItemGap(ctx);
     }
-    moveDown(ctx, 0.2);
+    addSectionGap(ctx);
   }
 
   // --- EDUCATION ---
