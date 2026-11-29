@@ -61,6 +61,8 @@ export const educationItemSchema = z.object({
   detail: z.string().optional(),
 });
 
+export const skillSectionsSchema = z.record(z.string(), z.string());
+
 // Identity subset touched by CV import (Settings > Profile owns the rest:
 // degree, university, work auth, etc. — import never overwrites those).
 export const cvImportIdentitySchema = z.object({

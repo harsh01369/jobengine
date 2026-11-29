@@ -11,6 +11,7 @@ import {
   ensureActiveProfileId,
   experienceItemSchema,
   educationItemSchema,
+  skillSectionsSchema,
   cvImportIdentitySchema,
 } from "@/lib/settings/shared";
 import { extractCVFromText, type ExtractedCV } from "@/lib/cv/extract";
@@ -70,8 +71,6 @@ export async function extractCvAction(
   }
   return { ok: true, data: result.data, version: nextVersion };
 }
-
-const skillSectionsSchema = z.record(z.string(), z.string());
 
 export async function confirmCvImportAction(
   _prev: ActionResult | null,

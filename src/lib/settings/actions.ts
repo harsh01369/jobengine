@@ -13,6 +13,7 @@ import {
   ensureActiveProfileId,
   experienceItemSchema,
   educationItemSchema,
+  skillSectionsSchema,
 } from "@/lib/settings/shared";
 
 export interface ActionResult {
@@ -338,7 +339,7 @@ export async function saveCV(_prev: ActionResult | null, form: FormData): Promis
 
     let skillSections: Record<string, string>;
     try {
-      skillSections = JSON.parse(skillSectionsRaw);
+      skillSections = skillSectionsSchema.parse(JSON.parse(skillSectionsRaw));
     } catch {
       return { ok: false, message: 'Skill sections must be a JSON object like {"Languages": "TypeScript, Python"}.' };
     }

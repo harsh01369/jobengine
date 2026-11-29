@@ -38,6 +38,32 @@ export async function applyToOpportunity(
   data: ApplicationData,
   opts: ApplyOptions = {},
 ): Promise<ATSResult> {
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(url);
+  } catch {
+    return {
+      status: "failed",
+      platform: "unknown",
+      fieldsCompleted: [],
+      fieldsFailed: [],
+      customQuestionsFound: [],
+      customQuestionsAnswered: [],
+      error: `Opportunity URL is not a valid URL: ${url}`,
+    };
+  }
+  if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+    return {
+      status: "failed",
+      platform: "unknown",
+      fieldsCompleted: [],
+      fieldsFailed: [],
+      customQuestionsFound: [],
+      customQuestionsAnswered: [],
+      error: `Refusing to navigate to non-http(s) URL: ${url}. Opportunity URLs come from scraped external sources and are never trusted blindly.`,
+    };
+  }
+
   const { page, context } = await getApplicationPage();
   const timeout = opts.timeoutMs ?? 60_000;
 
@@ -69,8 +95,15 @@ export async function applyToOpportunity(
     const result = await handler.fill(page, data);
 
     if (opts.autoSubmit && result.status !== "failed" && result.status !== "blocked") {
-      await trySubmit(page);
-      result.submissionUrl = page.url();
+      const submitted = await trySubmit(page);
+      if (submitted) {
+        result.status = "submitted";
+        result.submissionUrl = page.url();
+      } else {
+        result.error = result.error
+          ? `${result.error}; autoSubmit was requested but no submit button could be found or clicked`
+          : "autoSubmit was requested but no submit button could be found or clicked";
+      }
     }
 
     return result;
@@ -154,7 +187,7 @@ async function resolveApplyUrl(page: Page): Promise<string | null> {
   return applyUrl;
 }
 
-async function trySubmit(page: Page): Promise<void> {
+async function trySubmit(page: Page): Promise<boolean> {
   const submitSelectors = [
     'button[type="submit"]',
     'input[type="submit"]',
@@ -165,10 +198,14 @@ async function trySubmit(page: Page): Promise<void> {
   for (const selector of submitSelectors) {
     const btn = page.locator(selector).first();
     if (await btn.count().catch(() => 0)) {
-      await btn.click({ timeout: 5_000 }).catch(() => undefined);
-      return;
+      const clicked = await btn
+        .click({ timeout: 5_000 })
+        .then(() => true)
+        .catch(() => false);
+      if (clicked) return true;
     }
   }
+  return false;
 }
 
 export { closeBrowser } from "./browser";
