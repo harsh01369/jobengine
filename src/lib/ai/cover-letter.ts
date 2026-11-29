@@ -16,7 +16,7 @@ export interface GeneratedCoverLetter {
   model: string;
 }
 
-const MODEL = "llama-3.3-70b-versatile";
+const MODEL = "openai/gpt-oss-120b";
 const MAX_PROJECTS_USED = 2;
 
 export async function generateCoverLetter(opportunityId: string): Promise<GeneratedCoverLetter> {
@@ -80,7 +80,11 @@ export async function generateCoverLetter(opportunityId: string): Promise<Genera
   const completion = await groq.chat.completions.create({
     model: MODEL,
     temperature: 0.6,
-    max_tokens: 600,
+    // MODEL is a reasoning model: it spends an unpredictable share of
+    // max_tokens on internal reasoning before emitting any visible content,
+    // so this needs real headroom above the ~150-200 word letter itself
+    // (600 was fine for a direct-output model, it isn't here).
+    max_tokens: 2000,
     messages: [
       { role: "system", content: system },
       { role: "user", content: user },

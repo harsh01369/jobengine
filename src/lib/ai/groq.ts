@@ -20,7 +20,7 @@ export async function chat(
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const response = await groq.chat.completions.create({
-        model: "llama-3.3-70b-versatile",
+        model: "openai/gpt-oss-120b",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userMessage },
@@ -50,7 +50,7 @@ export async function chatStream(
 ) {
   const groq = getGroqClient();
   return groq.chat.completions.create({
-    model: "llama-3.3-70b-versatile",
+    model: "openai/gpt-oss-120b",
     messages: [
       { role: "system", content: systemPrompt },
       ...messages,
