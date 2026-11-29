@@ -40,25 +40,25 @@ export async function POST(req: Request) {
     }
 
     for (const job of result.jobs) {
-      const scored = scoreJob(
-        config,
-        job.title,
-        job.description ?? "",
-        job.location ?? null,
-        job.postedAt ?? null,
-        job.techStack ?? [],
-        job.company,
-      );
-
-      if (scored.score === 0) {
-        skipped++;
-        continue;
-      }
-
-      const dedupHash = computeDedupHash(job.title, job.company);
-      const scoreBreakdownJson = serializeJson(scored.breakdown);
-
       try {
+        const scored = scoreJob(
+          config,
+          job.title,
+          job.description ?? "",
+          job.location ?? null,
+          job.postedAt ?? null,
+          job.techStack ?? [],
+          job.company,
+        );
+
+        if (scored.score === 0) {
+          skipped++;
+          continue;
+        }
+
+        const dedupHash = computeDedupHash(job.title, job.company);
+        const scoreBreakdownJson = serializeJson(scored.breakdown);
+
         await withRetry(() =>
           prisma.opportunity.upsert({
             where: {

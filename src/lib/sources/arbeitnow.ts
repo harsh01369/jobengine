@@ -40,8 +40,8 @@ export const arbeitnow: SourceAdapter = {
           allJobs.push({
             source: "arbeitnow",
             externalId: job.slug,
-            title: job.title,
-            company: job.company_name,
+            title: job.title || "Untitled role",
+            company: job.company_name || "Unknown",
             url: job.url || `https://www.arbeitnow.com/view/${job.slug}`,
             description: job.description,
             location: job.location || "Remote",

@@ -7,7 +7,7 @@ import { createHash } from "crypto";
  */
 export function computeDedupHash(title: string, company: string): string {
   const normalize = (s: string): string =>
-    s
+    (s || "")
       .toLowerCase()
       .replace(/\b(ltd|inc|limited|llc|corp)\b/gi, "")
       .replace(/[^a-z0-9\s]/g, "")
