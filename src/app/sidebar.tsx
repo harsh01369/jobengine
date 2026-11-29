@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { LayoutDashboard, Briefcase, FileCheck2, Settings, Menu, X, Star } from "lucide-react";
+import { LayoutDashboard, Briefcase, FileCheck2, Settings, Menu, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { Logo } from "@/components/logo";
 
 interface NavItem {
   href: string;
@@ -30,7 +31,12 @@ const navSections: { title: string; items: NavItem[] }[] = [
   },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+  userName?: string;
+  userEmail?: string;
+}
+
+export function Sidebar({ userName, userEmail }: SidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -63,10 +69,8 @@ export function Sidebar() {
         }`}
       >
         <div className="px-5 py-5 border-b border-zinc-800">
-          <div className="flex items-center gap-3">
-            <div className="relative w-7 h-7 rounded-md bg-emerald-500 flex items-center justify-center">
-              <span className="text-zinc-950 font-bold text-sm">J</span>
-            </div>
+          <div className="flex items-center gap-2.5">
+            <Logo size={20} />
             <div>
               <h1 className="text-sm font-semibold leading-none tracking-tight">JobEngine</h1>
               <p className="text-[10px] text-zinc-500 mt-1 leading-none">Open Source</p>
@@ -107,18 +111,27 @@ export function Sidebar() {
           ))}
         </div>
 
-        <div className="px-4 py-4 border-t border-zinc-800">
-          {process.env.NEXT_PUBLIC_REPO_URL ? (
+        <div className="px-3 py-3 border-t border-zinc-800">
+          {userName ? (
             <Link
-              href={process.env.NEXT_PUBLIC_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-[11px] text-zinc-500 hover:text-emerald-400 transition-colors"
+              href="/settings/profile"
+              className="flex items-center gap-2.5 rounded-md px-2 py-2 transition-colors hover:bg-zinc-900"
             >
-              <Star size={12} /> Star on GitHub
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[11px] font-medium text-zinc-300">
+                {userName
+                  .split(" ")
+                  .map((p) => p[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-medium text-zinc-200">{userName}</p>
+                {userEmail && <p className="truncate text-[10px] text-zinc-500">{userEmail}</p>}
+              </div>
             </Link>
           ) : (
-            <p className="text-[11px] text-zinc-600">JobEngine v0.1</p>
+            <p className="px-2 text-[11px] text-zinc-600">No profile set up yet</p>
           )}
         </div>
       </nav>
