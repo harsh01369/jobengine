@@ -17,11 +17,11 @@ export default function OnboardingCVPage() {
       </header>
 
       <Card className="flex items-start gap-4 p-5">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-800 text-emerald-400">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-800 text-emerald-400 light:bg-zinc-100 light:text-emerald-600">
           <UploadCloud size={18} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-zinc-100">Import an existing CV</p>
+          <p className="font-medium text-zinc-100 light:text-zinc-900">Import an existing CV</p>
           <p className="mt-1 text-sm text-zinc-500">
             Upload a PDF and AI drafts your summary, experience, and education from it. You
             review everything before anything is saved.
@@ -35,10 +35,10 @@ export default function OnboardingCVPage() {
         </div>
       </Card>
 
-      <div className="flex items-center justify-between border-t border-zinc-800 pt-5">
+      <div className="flex items-center justify-between border-t border-zinc-800 pt-5 light:border-zinc-200">
         <Link
           href="/onboarding/project"
-          className="text-sm text-zinc-500 transition-colors hover:text-zinc-300"
+          className="text-sm text-zinc-500 transition-colors hover:text-zinc-300 light:hover:text-zinc-700"
         >
           Back
         </Link>
@@ -47,7 +47,7 @@ export default function OnboardingCVPage() {
         </Link>
       </div>
 
-      <p className="flex items-center gap-1.5 text-xs text-zinc-600">
+      <p className="flex items-center gap-1.5 text-xs text-zinc-600 light:text-zinc-400">
         <ArrowLeft size={11} /> You can also fill in CV data by hand later from Settings &gt; CV
         data.
       </p>

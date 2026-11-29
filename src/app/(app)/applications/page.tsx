@@ -25,7 +25,7 @@ export default async function ApplicationsPage() {
 
       {applications.length === 0 ? (
         <Card className="border-dashed p-10 text-center">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800 text-zinc-500 mb-3">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800 text-zinc-500 mb-3 light:bg-zinc-100">
             <FileCheck2 size={20} />
           </div>
           <p className="text-zinc-400">No applications recorded yet.</p>
@@ -35,9 +35,9 @@ export default async function ApplicationsPage() {
           <div className="flex flex-col gap-3 md:hidden">
             {applications.map((app) => (
               <Card key={app.id} className="min-w-0 overflow-hidden p-4">
-                <p className="font-medium text-zinc-100 truncate">{app.opportunity.title}</p>
+                <p className="font-medium text-zinc-100 truncate light:text-zinc-900">{app.opportunity.title}</p>
                 <p className="text-xs text-zinc-500 truncate mt-0.5">{app.opportunity.company}</p>
-                <div className="mt-3 flex items-center justify-between text-xs text-zinc-500 border-t border-zinc-800 pt-3">
+                <div className="mt-3 flex items-center justify-between text-xs text-zinc-500 border-t border-zinc-800 pt-3 light:border-zinc-200">
                   <span>{app.method}</span>
                   <span className="tabular-nums">{new Date(app.appliedAt).toLocaleDateString()}</span>
                 </div>
@@ -56,10 +56,12 @@ export default async function ApplicationsPage() {
                 {applications.map((app) => (
                   <Tr key={app.id}>
                     <Td className="overflow-hidden">
-                      <p className="font-medium text-zinc-100 truncate">{app.opportunity.title}</p>
+                      <p className="font-medium text-zinc-100 truncate light:text-zinc-900">
+                        {app.opportunity.title}
+                      </p>
                       <p className="text-xs text-zinc-500 truncate mt-0.5">{app.opportunity.company}</p>
                     </Td>
-                    <Td className="text-zinc-400 truncate">{app.method}</Td>
+                    <Td className="text-zinc-400 truncate light:text-zinc-600">{app.method}</Td>
                     <Td className="text-zinc-500 truncate tabular-nums">
                       {new Date(app.appliedAt).toLocaleDateString()}
                     </Td>

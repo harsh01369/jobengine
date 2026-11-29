@@ -7,6 +7,11 @@
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
 }
 
+/* Dark is the default (no attribute needed). Setting data-theme="light" on
+   <html> switches to light mode. This is a manual toggle, not an OS media
+   query, so `light:` variants only apply when the attribute is present. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
 html, body { height: 100%; }
 body { font-feature-settings: "cv11", "ss01"; }
 
@@ -14,6 +19,8 @@ body { font-feature-settings: "cv11", "ss01"; }
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb { background: rgb(63 63 70); border-radius: 4px; }
 *::-webkit-scrollbar-thumb:hover { background: rgb(82 82 91); }
+[data-theme="light"] *::-webkit-scrollbar-thumb { background: rgb(212 212 216); }
+[data-theme="light"] *::-webkit-scrollbar-thumb:hover { background: rgb(161 161 170); }
 
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(6px); }

@@ -30,7 +30,7 @@ export default async function OnboardingTargetsPage() {
         defaultValue={parseList(profile?.targetTitles)}
         hint="Titles you want. Examples: full stack engineer, backend developer, founding engineer."
       />
-      <div className="space-y-3 rounded-lg border border-zinc-800 p-4">
+      <div className="space-y-3 rounded-lg border border-zinc-800 p-4 light:border-zinc-200">
         <Checkbox
           label="I prefer remote roles"
           name="remotePreferred"

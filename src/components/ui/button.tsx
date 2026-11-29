@@ -15,10 +15,12 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-emerald-500 text-zinc-950 hover:bg-emerald-400",
-  secondary: "bg-zinc-900 text-zinc-200 border border-zinc-800 hover:bg-zinc-800 hover:border-zinc-700",
-  ghost: "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900",
-  danger: "text-red-400 hover:text-red-300 hover:bg-red-500/10",
+  primary: "bg-emerald-500 text-zinc-950 hover:bg-emerald-400 light:hover:bg-emerald-600",
+  secondary:
+    "bg-zinc-900 text-zinc-200 border border-zinc-800 hover:bg-zinc-800 hover:border-zinc-700 " +
+    "light:bg-zinc-100 light:text-zinc-800 light:border-zinc-200 light:hover:bg-zinc-200 light:hover:border-zinc-300",
+  ghost: "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 light:text-zinc-600 light:hover:text-zinc-900 light:hover:bg-zinc-100",
+  danger: "text-red-400 hover:text-red-300 hover:bg-red-500/10 light:text-red-600 light:hover:text-red-700 light:hover:bg-red-50",
 };
 
 export function buttonVariants(opts?: { variant?: ButtonVariant; size?: ButtonSize; className?: string }) {

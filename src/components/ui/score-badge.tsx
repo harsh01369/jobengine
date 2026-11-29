@@ -1,7 +1,7 @@
 const TIERS = [
-  { min: 80, dot: "bg-emerald-400", text: "text-emerald-400" },
-  { min: 50, dot: "bg-amber-400", text: "text-amber-400" },
-  { min: 0, dot: "bg-zinc-500", text: "text-zinc-400" },
+  { min: 80, dot: "bg-emerald-400", text: "text-emerald-400 light:text-emerald-600" },
+  { min: 50, dot: "bg-amber-400", text: "text-amber-400 light:text-amber-600" },
+  { min: 0, dot: "bg-zinc-500", text: "text-zinc-400 light:text-zinc-500" },
 ];
 
 export function ScoreBadge({ score, size = "md" }: { score: number; size?: "sm" | "md" }) {

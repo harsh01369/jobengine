@@ -122,7 +122,7 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
           variant="ghost"
           size="sm"
           title={autoSubmit ? "Will submit for real. Click to disarm." : "Fill only, won't submit. Click to arm."}
-          className={`p-1.5 ${autoSubmit ? "text-amber-400 hover:text-amber-300" : ""}`}
+          className={`p-1.5 ${autoSubmit ? "text-amber-400 hover:text-amber-300 light:text-amber-600 light:hover:text-amber-700" : ""}`}
           onClick={() => setAutoSubmit((v) => !v)}
         >
           {autoSubmit ? <LockOpen size={13} /> : <Lock size={13} />}
@@ -150,31 +150,35 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
       </div>
 
       {coverState.kind === "error" && (
-        <p className="flex items-center gap-1 text-[11px] text-red-400">
+        <p className="flex items-center gap-1 text-[11px] text-red-400 light:text-red-600">
           <AlertCircle size={11} /> Cover letter failed
         </p>
       )}
       {applyState.kind === "ok" && (
-        <p className="flex items-center gap-1 text-[11px] text-emerald-400">
+        <p className="flex items-center gap-1 text-[11px] text-emerald-400 light:text-emerald-600">
           <CheckCircle2 size={11} />
           {applyState.status} · {applyState.fieldsCompleted} filled
           {applyState.fieldsFailed > 0 ? ` · ${applyState.fieldsFailed} failed` : ""}
         </p>
       )}
       {applyState.kind === "error" && (
-        <p className="flex items-center gap-1 text-[11px] text-red-400">
+        <p className="flex items-center gap-1 text-[11px] text-red-400 light:text-red-600">
           <AlertCircle size={11} /> Auto-apply failed
         </p>
       )}
 
       {coverState.kind === "ok" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg rounded-lg border border-zinc-800 bg-zinc-900 p-5">
+          <div className="w-full max-w-lg rounded-lg border border-zinc-800 bg-zinc-900 p-5 light:border-zinc-200 light:bg-white">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-zinc-100">Cover letter draft</h3>
+              <h3 className="text-sm font-semibold text-zinc-100 light:text-zinc-900">Cover letter draft</h3>
               <div className="flex items-center gap-1">
                 <Button type="button" variant="ghost" size="sm" className="p-1.5" onClick={copyLetter}>
-                  {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                  {copied ? (
+                    <Check size={13} className="text-emerald-400 light:text-emerald-600" />
+                  ) : (
+                    <Copy size={13} />
+                  )}
                 </Button>
                 <Button
                   type="button"
@@ -187,7 +191,7 @@ export function OpportunityActions({ opportunityId, applyUrl }: Props) {
                 </Button>
               </div>
             </div>
-            <pre className="max-h-[60vh] overflow-y-auto whitespace-pre-wrap text-sm text-zinc-300">
+            <pre className="max-h-[60vh] overflow-y-auto whitespace-pre-wrap text-sm text-zinc-300 light:text-zinc-700">
               {coverState.text}
             </pre>
           </div>

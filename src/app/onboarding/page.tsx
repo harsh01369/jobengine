@@ -14,9 +14,9 @@ export default function OnboardingWelcomePage() {
       <Link href="/onboarding/profile" className={buttonVariants({ className: "mt-6" })}>
         Get started <ArrowRight size={15} />
       </Link>
-      <p className="mt-4 text-xs text-zinc-600">
+      <p className="mt-4 text-xs text-zinc-600 light:text-zinc-400">
         In a hurry?{" "}
-        <Link href="/" className="text-zinc-400 underline-offset-2 hover:underline">
+        <Link href="/" className="text-zinc-400 underline-offset-2 hover:underline light:text-zinc-600">
           Skip to the dashboard
         </Link>{" "}
         and fill this in from Settings whenever you want.

@@ -17,7 +17,7 @@ export function OnboardingStepper() {
   if (activeIndex === -1) return null;
 
   return (
-    <div className="border-b border-zinc-800 bg-zinc-900/40 px-6 py-3">
+    <div className="border-b border-zinc-800 bg-zinc-900/40 px-6 py-3 light:border-zinc-200 light:bg-zinc-50">
       <div className="mx-auto flex max-w-2xl items-center gap-1.5">
         {STEPS.map((step, i) => {
           const done = i < activeIndex;
@@ -30,17 +30,21 @@ export function OnboardingStepper() {
                     done
                       ? "bg-emerald-500 text-zinc-950"
                       : active
-                        ? "border border-emerald-400 text-emerald-400"
-                        : "border border-zinc-700 text-zinc-600"
+                        ? "border border-emerald-400 text-emerald-400 light:border-emerald-500 light:text-emerald-600"
+                        : "border border-zinc-700 text-zinc-600 light:border-zinc-300 light:text-zinc-400"
                   }`}
                 >
                   {done ? <Check size={11} /> : i + 1}
                 </span>
-                <span className={`text-xs font-medium ${active ? "text-zinc-100" : "text-zinc-500"}`}>
+                <span
+                  className={`text-xs font-medium ${
+                    active ? "text-zinc-100 light:text-zinc-900" : "text-zinc-500"
+                  }`}
+                >
                   {step.label}
                 </span>
               </div>
-              {i < STEPS.length - 1 && <div className="h-px flex-1 bg-zinc-800" />}
+              {i < STEPS.length - 1 && <div className="h-px flex-1 bg-zinc-800 light:bg-zinc-200" />}
             </div>
           );
         })}

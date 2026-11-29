@@ -33,11 +33,11 @@ export default async function ProjectsListPage() {
 
       {projects.length === 0 ? (
         <Card className="border-dashed p-10 text-center">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800 text-zinc-500 mb-3">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800 text-zinc-500 mb-3 light:bg-zinc-100">
             <FolderGit2 size={20} />
           </div>
           <p className="text-zinc-400">No projects yet.</p>
-          <p className="text-xs text-zinc-600 mt-1">
+          <p className="text-xs text-zinc-600 mt-1 light:text-zinc-400">
             Add at least one before generating cover letters.
           </p>
         </Card>
@@ -45,13 +45,13 @@ export default async function ProjectsListPage() {
         <div className="space-y-2">
           {projects.map((p) => (
             <Card key={p.id} as="article" hover className="p-4 flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-zinc-400">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-zinc-400 light:bg-zinc-100">
                 <FolderGit2 size={15} />
               </span>
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/settings/projects/${p.id}`}
-                  className="font-semibold text-zinc-100 hover:text-emerald-400 transition-colors"
+                  className="font-semibold text-zinc-100 hover:text-emerald-400 transition-colors light:text-zinc-900 light:hover:text-emerald-600"
                 >
                   {p.name}
                 </Link>
@@ -63,14 +63,14 @@ export default async function ProjectsListPage() {
                     </Badge>
                   ))}
                   {parseList(p.technologies).length === 0 && (
-                    <span className="text-xs text-zinc-600">no technologies set</span>
+                    <span className="text-xs text-zinc-600 light:text-zinc-400">no technologies set</span>
                   )}
                 </div>
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <Link
                   href={`/settings/projects/${p.id}`}
-                  className="text-xs text-zinc-400 hover:text-zinc-200 transition-colors"
+                  className="text-xs text-zinc-400 hover:text-zinc-200 transition-colors light:text-zinc-500 light:hover:text-zinc-800"
                 >
                   Edit
                 </Link>

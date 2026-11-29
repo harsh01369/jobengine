@@ -11,8 +11,9 @@ export default async function ProfilePage() {
 
   if (!profile) {
     return (
-      <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-5 text-sm">
-        Run <code className="text-amber-300">npm run seed:profile</code> once to bootstrap a profile, then come back.
+      <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-5 text-sm light:border-amber-200 light:bg-amber-50">
+        Run <code className="text-amber-300 light:text-amber-700">npm run seed:profile</code> once to bootstrap a
+        profile, then come back.
       </div>
     );
   }
@@ -66,7 +67,7 @@ export default async function ProfilePage() {
         />
       </div>
 
-      <fieldset className="border border-zinc-800 rounded-lg p-4 space-y-4">
+      <fieldset className="border border-zinc-800 rounded-lg p-4 space-y-4 light:border-zinc-200">
         <legend className="text-xs font-medium text-zinc-500 px-2">Education</legend>
         <Field
           label="Degree title"

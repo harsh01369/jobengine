@@ -95,10 +95,10 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
             <div
               className={`flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 state === "done"
-                  ? "bg-emerald-500/10 text-emerald-400"
+                  ? "bg-emerald-500/10 text-emerald-400 light:text-emerald-700"
                   : state === "active"
-                    ? "bg-zinc-800 text-zinc-100 border border-emerald-500/40"
-                    : "bg-zinc-900 text-zinc-600"
+                    ? "bg-zinc-800 text-zinc-100 border border-emerald-500/40 light:bg-zinc-100 light:text-zinc-900"
+                    : "bg-zinc-900 text-zinc-600 light:bg-zinc-100 light:text-zinc-400"
               }`}
             >
               {state === "done" ? (
@@ -106,7 +106,9 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
               ) : (
                 <span
                   className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${
-                    state === "active" ? "bg-emerald-500 text-zinc-950" : "bg-zinc-800 text-zinc-500"
+                    state === "active"
+                      ? "bg-emerald-500 text-zinc-950"
+                      : "bg-zinc-800 text-zinc-500 light:bg-zinc-200 light:text-zinc-500"
                   }`}
                 >
                   {item.n}
@@ -116,7 +118,9 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
             </div>
             {i < items.length - 1 && (
               <div
-                className={`h-px w-8 transition-colors ${step > item.n ? "bg-emerald-500/40" : "bg-zinc-800"}`}
+                className={`h-px w-8 transition-colors ${
+                  step > item.n ? "bg-emerald-500/40" : "bg-zinc-800 light:bg-zinc-200"
+                }`}
               />
             )}
           </li>
@@ -203,7 +207,7 @@ function UploadCard({
             ? "border-emerald-500 bg-emerald-500/5"
             : file
               ? "border-emerald-500/40 bg-emerald-500/[0.03]"
-              : "border-zinc-800 hover:border-zinc-600 hover:bg-zinc-900/60"
+              : "border-zinc-800 hover:border-zinc-600 hover:bg-zinc-900/60 light:border-zinc-200 light:hover:border-zinc-300 light:hover:bg-zinc-50"
         }`}
       >
         <input
@@ -218,7 +222,7 @@ function UploadCard({
         {file ? (
           <>
             <FileText className="text-emerald-400" size={28} />
-            <p className="text-sm font-medium text-zinc-100">{file.name}</p>
+            <p className="text-sm font-medium text-zinc-100 light:text-zinc-900">{file.name}</p>
             <p className="text-xs text-zinc-500">{formatBytes(file.size)}</p>
             <button
               type="button"
@@ -226,7 +230,7 @@ function UploadCard({
                 e.stopPropagation();
                 clearFile();
               }}
-              className="mt-1 flex items-center gap-1 text-xs text-zinc-500 hover:text-red-400"
+              className="mt-1 flex items-center gap-1 text-xs text-zinc-500 hover:text-red-400 light:hover:text-red-600"
             >
               <X size={12} /> Remove
             </button>
@@ -234,16 +238,17 @@ function UploadCard({
         ) : (
           <>
             <UploadCloud className="text-zinc-500" size={28} />
-            <p className="text-sm text-zinc-300">
-              <span className="text-emerald-400 font-medium">Click to upload</span> or drag your CV here
+            <p className="text-sm text-zinc-300 light:text-zinc-600">
+              <span className="text-emerald-400 font-medium light:text-emerald-600">Click to upload</span> or
+              drag your CV here
             </p>
-            <p className="text-xs text-zinc-600">PDF, up to {formatBytes(MAX_FILE_BYTES)}</p>
+            <p className="text-xs text-zinc-600 light:text-zinc-400">PDF, up to {formatBytes(MAX_FILE_BYTES)}</p>
           </>
         )}
       </div>
 
       {fileError && (
-        <p className="flex items-center gap-1.5 text-xs text-red-400">
+        <p className="flex items-center gap-1.5 text-xs text-red-400 light:text-red-600">
           <AlertCircle size={13} /> {fileError}
         </p>
       )}
@@ -251,7 +256,7 @@ function UploadCard({
       <button
         type="button"
         onClick={() => setShowPaste((v) => !v)}
-        className="text-xs text-zinc-500 hover:text-zinc-300"
+        className="text-xs text-zinc-500 hover:text-zinc-300 light:hover:text-zinc-700"
       >
         {showPaste ? "Hide paste option" : "No PDF handy? Paste text instead"}
       </button>
@@ -272,7 +277,7 @@ function UploadCard({
           <Sparkles size={15} /> Extract with AI
         </Button>
         {!extractState.ok && extractState.error && (
-          <p className="flex items-center gap-1.5 text-sm text-red-400">
+          <p className="flex items-center gap-1.5 text-sm text-red-400 light:text-red-600">
             <AlertCircle size={14} /> {extractState.error}
           </p>
         )}
@@ -284,7 +289,7 @@ function UploadCard({
             <p className="text-xs text-zinc-500">
               The AI couldn&rsquo;t structure this into JSON, but here&rsquo;s the text it read. Copy what you
               need into{" "}
-              <Link href="/settings/cv" className="text-emerald-400 hover:underline">
+              <Link href="/settings/cv" className="text-emerald-400 hover:underline light:text-emerald-600">
                 Settings &gt; CV data
               </Link>
               .
@@ -292,9 +297,13 @@ function UploadCard({
             <button
               type="button"
               onClick={copyRawText}
-              className="shrink-0 flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-200 ml-3"
+              className="shrink-0 flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-200 ml-3 light:hover:text-zinc-800"
             >
-              {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+              {copied ? (
+                <Check size={12} className="text-emerald-400 light:text-emerald-600" />
+              ) : (
+                <Copy size={12} />
+              )}
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
@@ -302,7 +311,7 @@ function UploadCard({
             readOnly
             rows={10}
             value={extractState.rawText}
-            className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-md text-xs text-zinc-400 font-mono"
+            className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-md text-xs text-zinc-400 font-mono light:bg-white light:border-zinc-200"
           />
         </div>
       )}
@@ -327,12 +336,12 @@ function ReviewCard({
 }) {
   if (saveState?.ok) {
     return (
-      <Card className="animate-fade-up bg-emerald-500/[0.04] border-emerald-500/20 p-6">
+      <Card className="animate-fade-up bg-emerald-500/[0.04] border-emerald-500/20 p-6 light:bg-emerald-50 light:border-emerald-200">
         <div className="flex items-start gap-3">
-          <CheckCircle2 className="text-emerald-400 shrink-0 mt-0.5" size={22} />
+          <CheckCircle2 className="text-emerald-400 shrink-0 mt-0.5 light:text-emerald-600" size={22} />
           <div className="space-y-3">
             <div>
-              <h2 className="text-lg font-semibold text-zinc-100">Saved</h2>
+              <h2 className="text-lg font-semibold text-zinc-100 light:text-zinc-900">Saved</h2>
               <p className="text-sm text-zinc-400 mt-1">
                 Your profile and CV data are updated. Cover letters and tailored CVs need at least
                 one real project to reference next.
@@ -340,7 +349,7 @@ function ReviewCard({
             </div>
             <Link
               href="/settings/projects/new"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-400 hover:text-emerald-300"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-400 hover:text-emerald-300 light:text-emerald-600 light:hover:text-emerald-700"
             >
               Add a project <ArrowRight size={14} />
             </Link>
@@ -354,12 +363,12 @@ function ReviewCard({
     <Card
       as="form"
       action={saveFormAction}
-      className="animate-fade-up space-y-5 bg-emerald-500/[0.03] border-emerald-500/20 p-5"
+      className="animate-fade-up space-y-5 bg-emerald-500/[0.03] border-emerald-500/20 p-5 light:bg-emerald-50/60 light:border-emerald-200"
     >
       <header className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <Sparkles size={16} className="text-emerald-400" />
-          <h2 className="text-lg font-semibold">Review before saving</h2>
+          <Sparkles size={16} className="text-emerald-400 light:text-emerald-600" />
+          <h2 className="text-lg font-semibold light:text-zinc-900">Review before saving</h2>
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
           <Badge tone="accent">{data.experience.length} roles</Badge>
@@ -419,13 +428,13 @@ function ReviewCard({
         <Button type="submit" loading={saving} loadingLabel="Saving…">
           Save to profile
         </Button>
-        <Link href="/settings/cv" className="text-sm text-zinc-500 hover:text-zinc-300">
+        <Link href="/settings/cv" className="text-sm text-zinc-500 hover:text-zinc-300 light:hover:text-zinc-700">
           Cancel, edit JSON manually instead
         </Link>
       </div>
 
       {saveState && !saveState.ok && (
-        <p className="flex items-center gap-1.5 text-sm text-red-400">
+        <p className="flex items-center gap-1.5 text-sm text-red-400 light:text-red-600">
           <AlertCircle size={14} /> {saveState.message}
         </p>
       )}

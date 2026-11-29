@@ -31,12 +31,13 @@ export default async function OpportunitiesPage() {
 
       {opportunities.length === 0 ? (
         <Card className="border-dashed p-10 text-center">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800 text-zinc-500 mb-3">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800 text-zinc-500 mb-3 light:bg-zinc-100">
             <Inbox size={20} />
           </div>
           <p className="text-zinc-400 mb-3">No opportunities yet.</p>
-          <p className="text-xs text-zinc-600">
-            Run <code className="text-emerald-400">npm run discover</code> to fetch the first batch.
+          <p className="text-xs text-zinc-600 light:text-zinc-400">
+            Run <code className="text-emerald-400 light:text-emerald-700">npm run discover</code> to fetch the
+            first batch.
           </p>
         </Card>
       ) : (
@@ -50,26 +51,26 @@ export default async function OpportunitiesPage() {
               <Card key={opp.id} className="min-w-0 overflow-hidden p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-medium text-zinc-100 truncate">{opp.title}</p>
+                    <p className="font-medium text-zinc-100 truncate light:text-zinc-900">{opp.title}</p>
                     <p className="text-xs text-zinc-500 truncate mt-0.5">{opp.company}</p>
                   </div>
                   <ScoreBadge score={opp.score} />
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                   <div className="min-w-0">
-                    <dt className="text-zinc-600">Location</dt>
-                    <dd className="text-zinc-400 truncate">{opp.location ?? "Remote"}</dd>
+                    <dt className="text-zinc-600 light:text-zinc-400">Location</dt>
+                    <dd className="text-zinc-400 truncate light:text-zinc-600">{opp.location ?? "Remote"}</dd>
                   </div>
                   <div className="min-w-0">
-                    <dt className="text-zinc-600">Source</dt>
-                    <dd className="text-zinc-400 truncate">{opp.source}</dd>
+                    <dt className="text-zinc-600 light:text-zinc-400">Source</dt>
+                    <dd className="text-zinc-400 truncate light:text-zinc-600">{opp.source}</dd>
                   </div>
                   <div className="col-span-2 min-w-0">
-                    <dt className="text-zinc-600">Salary</dt>
-                    <dd className="text-zinc-400 truncate">{opp.salary ?? "-"}</dd>
+                    <dt className="text-zinc-600 light:text-zinc-400">Salary</dt>
+                    <dd className="text-zinc-400 truncate light:text-zinc-600">{opp.salary ?? "-"}</dd>
                   </div>
                 </dl>
-                <div className="mt-3 border-t border-zinc-800 pt-3">
+                <div className="mt-3 border-t border-zinc-800 pt-3 light:border-zinc-200">
                   <OpportunityActions opportunityId={opp.id} applyUrl={opp.url} />
                 </div>
               </Card>
@@ -91,16 +92,16 @@ export default async function OpportunitiesPage() {
                 {opportunities.map((opp) => (
                   <Tr key={opp.id}>
                     <Td className="overflow-hidden">
-                      <p className="font-medium text-zinc-100 truncate">{opp.title}</p>
+                      <p className="font-medium text-zinc-100 truncate light:text-zinc-900">{opp.title}</p>
                       <p className="text-xs text-zinc-500 truncate mt-0.5">{opp.company}</p>
                     </Td>
-                    <Td className="text-zinc-400 truncate" title={opp.location ?? "Remote"}>
+                    <Td className="text-zinc-400 truncate light:text-zinc-600" title={opp.location ?? "Remote"}>
                       {opp.location ?? "Remote"}
                     </Td>
                     <Td className="text-zinc-500 truncate" title={opp.source}>
                       {opp.source}
                     </Td>
-                    <Td className="text-zinc-400 truncate" title={opp.salary ?? "-"}>
+                    <Td className="text-zinc-400 truncate light:text-zinc-600" title={opp.salary ?? "-"}>
                       {opp.salary ?? "-"}
                     </Td>
                     <Td className="text-right">

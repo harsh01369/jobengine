@@ -12,8 +12,8 @@ export default async function TargetsPage() {
 
   if (!profile) {
     return (
-      <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-5 text-sm">
-        Run <code className="text-amber-300">npm run seed:profile</code> first.
+      <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-5 text-sm light:border-amber-200 light:bg-amber-50">
+        Run <code className="text-amber-300 light:text-amber-700">npm run seed:profile</code> first.
       </div>
     );
   }
@@ -48,7 +48,7 @@ export default async function TargetsPage() {
         hint="Hard reject. Any opportunity mentioning these regions is dropped. Useful if you cannot legally work somewhere."
       />
 
-      <fieldset className="border border-zinc-800 rounded-lg p-4 space-y-3">
+      <fieldset className="border border-zinc-800 rounded-lg p-4 space-y-3 light:border-zinc-200">
         <legend className="text-xs font-medium text-zinc-500 px-2">Remote preference</legend>
         <Checkbox
           label="I prefer remote roles"

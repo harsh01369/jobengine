@@ -35,7 +35,7 @@ export default function OnboardingDonePage() {
 
   return (
     <div className="text-center">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 light:text-emerald-600">
         <CheckCircle2 size={22} />
       </span>
       <h1 className="mt-4 text-2xl font-bold tracking-tight">You&apos;re set up</h1>
@@ -54,13 +54,13 @@ export default function OnboardingDonePage() {
           <Button loading loadingLabel="Fetching from 43 sources (20-30s)…" />
         )}
         {state.kind === "ok" && (
-          <p className="flex items-center gap-1.5 text-sm text-emerald-400">
+          <p className="flex items-center gap-1.5 text-sm text-emerald-400 light:text-emerald-600">
             <CheckCircle2 size={15} />
             Found {state.inserted} opportunities across {state.sources} sources.
           </p>
         )}
         {state.kind === "error" && (
-          <p className="text-sm text-red-400">{state.message}</p>
+          <p className="text-sm text-red-400 light:text-red-600">{state.message}</p>
         )}
 
         <Link href="/" className={buttonVariants({ variant: state.kind === "ok" ? "primary" : "secondary" })}>

@@ -48,8 +48,8 @@ export default async function CVPage() {
 
   if (!profile) {
     return (
-      <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-5 text-sm">
-        Run <code className="text-amber-300">npm run seed:profile</code> first.
+      <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-5 text-sm light:border-amber-200 light:bg-amber-50">
+        Run <code className="text-amber-300 light:text-amber-700">npm run seed:profile</code> first.
       </div>
     );
   }
@@ -61,8 +61,8 @@ export default async function CVPage() {
 
   return (
     <div className="space-y-5">
-      <Card className="flex items-center gap-3 bg-emerald-500/[0.04] border-emerald-500/20 px-4 py-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+      <Card className="flex items-center gap-3 bg-emerald-500/[0.04] border-emerald-500/20 px-4 py-3 light:bg-emerald-50 light:border-emerald-200">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400 light:text-emerald-600">
           <Sparkles size={15} />
         </span>
         <p className="text-sm text-zinc-400 flex-1">

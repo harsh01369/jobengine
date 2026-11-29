@@ -42,15 +42,15 @@ export function WizardForm({
       <div className="space-y-5">{children}</div>
 
       {state && !state.ok && (
-        <p className="flex items-center gap-1.5 text-sm text-red-400">
+        <p className="flex items-center gap-1.5 text-sm text-red-400 light:text-red-600">
           <AlertCircle size={15} /> {state.message}
         </p>
       )}
 
-      <div className="flex items-center justify-between border-t border-zinc-800 pt-5">
+      <div className="flex items-center justify-between border-t border-zinc-800 pt-5 light:border-zinc-200">
         <Link
           href={backHref}
-          className="text-sm text-zinc-500 transition-colors hover:text-zinc-300"
+          className="text-sm text-zinc-500 transition-colors hover:text-zinc-300 light:hover:text-zinc-700"
         >
           Back
         </Link>

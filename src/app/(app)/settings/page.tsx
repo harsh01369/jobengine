@@ -42,27 +42,29 @@ export default async function SettingsOverviewPage() {
 
       <Card
         className={`p-4 flex items-start gap-3 ${
-          readiness.ready ? "bg-emerald-500/[0.04] border-emerald-500/20" : "bg-amber-500/[0.04] border-amber-500/20"
+          readiness.ready
+            ? "bg-emerald-500/[0.04] border-emerald-500/20 light:bg-emerald-50 light:border-emerald-200"
+            : "bg-amber-500/[0.04] border-amber-500/20 light:bg-amber-50 light:border-amber-200"
         }`}
       >
         {readiness.ready ? (
-          <CheckCircle2 className="text-emerald-400 shrink-0 mt-0.5" size={18} />
+          <CheckCircle2 className="text-emerald-400 shrink-0 mt-0.5 light:text-emerald-600" size={18} />
         ) : (
-          <AlertTriangle className="text-amber-400 shrink-0 mt-0.5" size={18} />
+          <AlertTriangle className="text-amber-400 shrink-0 mt-0.5 light:text-amber-600" size={18} />
         )}
         <div className="min-w-0">
-          <h2 className="font-semibold text-sm">
+          <h2 className="font-semibold text-sm light:text-zinc-900">
             {readiness.ready ? "Profile is ready for real applications" : "Profile needs more work"}
           </h2>
           {!readiness.ready && (
-            <ul className="mt-2 text-sm text-amber-200/80 space-y-1 list-disc pl-5">
+            <ul className="mt-2 text-sm text-amber-200/80 space-y-1 list-disc pl-5 light:text-amber-800">
               {readiness.reasons.map((r) => (
                 <li key={r}>{r}</li>
               ))}
             </ul>
           )}
           {readiness.ready && (
-            <p className="text-sm text-emerald-200/80 mt-1">
+            <p className="text-sm text-emerald-200/80 mt-1 light:text-emerald-800">
               You can use Auto-apply and Generate cover letter on opportunity cards.
             </p>
           )}
@@ -71,11 +73,11 @@ export default async function SettingsOverviewPage() {
 
       {!profile ? (
         <Card className="p-6">
-          <h2 className="font-semibold mb-2">No profile yet</h2>
+          <h2 className="font-semibold mb-2 light:text-zinc-900">No profile yet</h2>
           <p className="text-sm text-zinc-400 mb-3">
             Seed a default profile to get started, then edit any field.
           </p>
-          <pre className="bg-black/40 border border-zinc-800 rounded-lg p-3 text-xs font-mono">
+          <pre className="bg-black/40 border border-zinc-800 rounded-lg p-3 text-xs font-mono light:bg-zinc-100 light:border-zinc-200">
             <code>npm run seed:profile</code>
           </pre>
         </Card>
@@ -139,14 +141,14 @@ function Snapshot({
     <Card as={Link} href={href} hover className="group block p-5">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-800 text-zinc-400 group-hover:text-emerald-400 transition-colors">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-800 text-zinc-400 group-hover:text-emerald-400 transition-colors light:bg-zinc-100 light:group-hover:text-emerald-600">
             <Icon size={14} />
           </span>
-          <h3 className="font-semibold text-sm">{title}</h3>
+          <h3 className="font-semibold text-sm light:text-zinc-900">{title}</h3>
         </div>
         <ArrowRight
           size={14}
-          className="text-zinc-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all"
+          className="text-zinc-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all light:text-zinc-400 light:group-hover:text-emerald-600"
         />
       </div>
       <dl className="space-y-1">{children}</dl>
@@ -158,7 +160,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between text-xs">
       <dt className="text-zinc-500">{label}</dt>
-      <dd className="text-zinc-200 truncate ml-2">{value}</dd>
+      <dd className="text-zinc-200 truncate ml-2 light:text-zinc-700">{value}</dd>
     </div>
   );
 }
