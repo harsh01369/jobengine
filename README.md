@@ -12,14 +12,14 @@ Every job board has 5% of the listings you actually want. The other 95% is fille
 
 ## What ships in v0.1
 
-- **43 sources** (39 jobs + 4 freelance) — Remotive, RemoteOK, WeWorkRemotely, Himalayas, Wellfound, YC jobs, Greenhouse/Lever/Ashby ATS boards across ~70 companies, Hacker News Who-is-Hiring, JSearch, Adzuna, Reed, Jooble, plus 30 more
+- **43 sources** (39 jobs + 4 freelance) — Remotive, RemoteOK, WeWorkRemotely, Himalayas, Wellfound, YC jobs, Greenhouse/Ashby ATS boards across ~70 companies, Hacker News Who-is-Hiring, JSearch, Adzuna, Reed, Jooble, plus 30 more. One adapter (Lever) is currently returning 0 results — see `src/lib/sources/lever-boards.ts` for what's been checked.
 - **Configurable scoring engine** — weights skill match (30%), title match (20%), level fit (15%), remote signal (15%), AI bonus (10%), freshness (10%), plus penalties for wrong-stack JDs and senior-only postings
 - **JD keyword extractor** — regex + dictionary covering 80+ tech terms, identifies which listed skills the user has and which they're missing
 - **A real settings UI** — edit profile, targets, skills, dealbreakers, and projects without ever opening Prisma Studio
 - **CV import** — upload an existing PDF resume, AI drafts your profile and CV data from it, review before anything is saved (falls back to copyable raw text if the AI step can't run)
 - **Tailored CV generator** — pdf-lib renders a single-page ATS-friendly PDF, reorders experience bullets and projects by JD keyword overlap so the relevant work appears first
 - **AI cover letter** — Groq Llama 3.3 70B drafts a 150-200 word letter that references 1-2 of the user's actual projects, picked by domain + tech-stack match against the JD
-- **ATS auto-apply** — Playwright handlers for Greenhouse, Lever, Ashby, plus a generic fallback. Defaults to fill-but-don't-submit so the user reviews before sending
+- **ATS auto-apply** — Playwright handlers for Greenhouse, Lever, Ashby, plus a generic fallback. Defaults to fill-but-don't-submit so the user reviews before sending. Live-tested against real postings: works well on Greenhouse's direct `boards.greenhouse.io` format and reasonably on Ashby; doesn't yet follow a Greenhouse form embedded in an iframe on a company's own careers domain (common — roughly 70% of discovered Greenhouse postings use this style). Known gaps are documented in `src/lib/ats/*.ts`, not hidden.
 - **SQLite by default** — zero infrastructure, optional Postgres if you want it. Prisma ORM, dedupe by normalised title+company hash across sources, a full application pipeline status (see `prisma/schema.prisma` for the exact states)
 
 ## Quickstart
