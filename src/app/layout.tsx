@@ -7,7 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "JobEngine",
   description:
-    "Open-source job search OS. Aggregates 39+ job boards and scores them against your profile.",
+    "Open-source job search OS. Aggregates 43 job and freelance sources and scores them against your profile.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

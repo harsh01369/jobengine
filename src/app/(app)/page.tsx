@@ -36,7 +36,7 @@ export default async function DashboardPage() {
       <header className="mb-8">
         <h1 className="text-xl font-semibold tracking-tight">Dashboard</h1>
         <p className="text-zinc-500 text-sm mt-0.5">
-          39+ boards aggregated, scored against your profile.
+          43 sources aggregated, scored against your profile.
         </p>
       </header>
 
@@ -77,7 +77,7 @@ export default async function DashboardPage() {
           </div>
           <h2 className="text-lg font-semibold mb-1.5 light:text-zinc-900">No opportunities fetched yet</h2>
           <p className="text-sm text-zinc-500 mb-5 max-w-sm mx-auto">
-            Run the discovery pipeline to pull jobs from 39+ boards and score them against your
+            Run the discovery pipeline to pull jobs from 43 sources and score them against your
             profile.
           </p>
           <pre className="inline-block bg-black/40 border border-zinc-800 rounded-lg px-4 py-2.5 text-xs font-mono text-left light:bg-zinc-100 light:border-zinc-200">
