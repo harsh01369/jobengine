@@ -53,6 +53,7 @@
   "overrides": {
     "canvas": "0.0.0-unused",
     "deepmerge-ts": "^8.0.2",
-    "effect": "^3.22.1"
+    "effect": "^3.22.1",
+    "picomatch": "^4.0.7"
   }
 }
