@@ -40,7 +40,7 @@ Any single job board shows a small slice of what's actually out there, and most 
 - **A real settings UI**: profile, target titles/regions, skills, dealbreakers, and portfolio projects are all editable from in-app forms. Nothing requires opening Prisma Studio.
 - **CV import**: upload an existing PDF resume and an LLM drafts your profile and CV data from it. You review and edit before anything is saved. If the AI step can't run (no API key, or the call fails), it falls back to showing you the raw extracted text to copy from instead of silently doing nothing.
 - **Tailored CV generation**: a PDF renderer (pdf-lib) builds a single-page, ATS-safe CV per opportunity, reordering your experience bullets and projects so the ones matching that job's keywords appear first.
-- **AI cover letters**: an LLM call drafts a short letter that references one or two of your actual projects, chosen by matching project domain and tech stack against the job description.
+- **AI cover letters**: an LLM call drafts a short letter that references one or two of your actual projects, chosen by matching project domain and tech stack against the job description. Fixed rules and a second LLM call then drop sentences that your profile and the job description do not support. Read it before you send it: a check can miss things.
 - **ATS auto-apply**: Playwright-driven handlers for Greenhouse, Lever, Ashby, and a generic fallback for unrecognized forms. Defaults to fill-but-don't-submit: the form gets filled and a human reviews it before anything is sent. Live-tested against real postings; what works and what doesn't is documented in the handler files themselves, not glossed over.
 - **SQLite by default, Postgres if you want it**: Prisma ORM, real cross-source deduplication by normalized title+company hash, and a full application-status pipeline (`prisma/schema.prisma` has the exact states).
 
@@ -138,7 +138,7 @@ src/
     └── seed-profile.ts                                # Idempotent default profile + sample data
 ```
 
-The scoring engine is a pure function. The CV renderer is a pure function. The cover letter generator is one LLM call. The ATS handlers are platform-specific form fillers behind one shared interface (`ATSHandler`). There's no global mutable state outside the Prisma client.
+The scoring engine is a pure function. The CV renderer is a pure function. The cover letter generator is two LLM calls, one to write and one to check, with a rule based filter between them. The ATS handlers are platform-specific form fillers behind one shared interface (`ATSHandler`). There's no global mutable state outside the Prisma client.
 
 ## Getting started
 

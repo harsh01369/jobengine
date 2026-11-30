@@ -8,11 +8,15 @@ import { getActiveApplicantProfile, getActiveScoringConfig } from "@/lib/config/
 import { analyzeJD } from "@/lib/cv/keyword-extractor";
 import { parseList, parseJson } from "@/lib/sql-arrays";
 import { buildCoverLetterPrompt, type ProjectContext, type JobContext } from "./prompts";
+import { removeUnsupportedSentences } from "./grounding";
+import { checkAgainstFacts } from "./verify-letter";
 
 export interface GeneratedCoverLetter {
   text: string;
   selectedProjects: { id: string; name: string }[];
   matchedKeywords: string[];
+  // sentences dropped because nothing in the profile or the job description supports them
+  removedSentences: string[];
   model: string;
 }
 
@@ -79,7 +83,7 @@ export async function generateCoverLetter(opportunityId: string): Promise<Genera
   const groq = new Groq({ apiKey });
   const completion = await groq.chat.completions.create({
     model: MODEL,
-    temperature: 0.6,
+    temperature: 0.4,
     // MODEL is a reasoning model: it spends an unpredictable share of
     // max_tokens on internal reasoning before emitting any visible content,
     // so this needs real headroom above the ~150-200 word letter itself
@@ -91,8 +95,17 @@ export async function generateCoverLetter(opportunityId: string): Promise<Genera
     ],
   });
 
-  const text = completion.choices[0]?.message?.content?.trim();
-  if (!text) throw new Error("LLM returned empty response");
+  const draft = completion.choices[0]?.message?.content?.trim();
+  if (!draft) throw new Error("LLM returned empty response");
+
+  // The prompt asks for facts only. Neither check below relies on the writer listening:
+  // fixed rules first, then a separate request that compares sentences with the facts.
+  const ruled = removeUnsupportedSentences(draft, user);
+  if (!ruled.text) throw new Error("The draft had no sentence your profile supports. Try again.");
+  const checked = await checkAgainstFacts(groq, MODEL, ruled.text, user);
+  const { text } = checked;
+  const removed = [...ruled.removed, ...checked.removed];
+  if (!text) throw new Error("The draft had no sentence your profile supports. Try again.");
 
   const selectedIds = (profile?.projects ?? [])
     .filter((p) => selectedProjects.some((sp) => sp.name === p.name))
@@ -102,6 +115,7 @@ export async function generateCoverLetter(opportunityId: string): Promise<Genera
     text,
     selectedProjects: selectedIds,
     matchedKeywords: analysis?.matchedUserSkills ?? [],
+    removedSentences: removed,
     model: MODEL,
   };
 }

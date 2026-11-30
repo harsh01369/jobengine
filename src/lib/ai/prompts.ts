@@ -43,7 +43,14 @@ export function buildCoverLetterPrompt({
   const projectSnippets = projects
     .map(
       (p, i) =>
-        `${i + 1}. ${p.name}: ${p.tagline}\n   Technologies: ${p.technologies.join(", ")}\n   Highlights:\n${p.highlights.map((h) => `   • ${h}`).join("\n")}`,
+        [
+          `${i + 1}. ${p.name}: ${p.tagline}`,
+          `   What it is: ${p.description}`,
+          `   Technologies: ${p.technologies.join(", ")}`,
+          `   Highlights:`,
+          ...p.highlights.map((h) => `   • ${h}`),
+          ...p.metrics.map((m) => `   Measured: ${m.label}: ${m.value}`),
+        ].join("\n"),
     )
     .join("\n\n");
 
@@ -51,11 +58,11 @@ export function buildCoverLetterPrompt({
 
 CRITICAL RULES:
 1. Write in the applicant's first-person voice. They are a real engineer applying for a real job.
-2. Reference 1-2 of the applicant's actual projects from the list below. Use specifics (tech stack, metrics, what they shipped). Do NOT invent metrics or facts that aren't in the project list.
+2. Reference 1-2 of the applicant's actual projects from the list below. Every fact about the applicant must be written in that list. No numbers, speeds, user counts, durations or results unless the list states them. With no number, give none.
 3. Match the tone of a candid peer engineer, not a marketing intro. No "passionate", "thrilled", "excited to", "what drew me", "I find most engaging", "I would love", "I believe", "cutting-edge", "innovative", "robust", "scalable", "seamless".
 4. Never use em dashes. Use commas and periods only.
-5. 150 to 200 words total. Four short paragraphs maximum.
-6. Open with a specific observation about the company or product. Not a generic compliment.
+5. 60 to 130 words, three short paragraphs maximum. A short letter is correct when the facts are few. Never add detail to reach a length: no testing, deployment, monitoring, teamwork, years of experience or ways of working unless the list says so.
+6. Open with the requirement in the job description that the applicant's work matches best. Say nothing about the company or its product that the job description does not say. Never claim to have seen, used, read or followed anything.
 7. Close with a low-friction next step ("Happy to walk through any of these in detail").
 8. Do NOT include subject lines, sign-offs, or signature blocks. Only the letter body.`;
 
